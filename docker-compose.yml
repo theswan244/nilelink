@@ -1,0 +1,244 @@
+services:
+  # Database
+  postgres:
+    image: postgres:16-alpine
+    container_name: nilelink-postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-nilelink}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-nilelink_dev}
+      POSTGRES_DB: ${POSTGRES_DB:-nilelink}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./infrastructure/db/init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-nilelink}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - nilelink-network
+
+  # Redis
+  redis:
+    image: redis:7-alpine
+    container_name: nilelink-redis
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    volumes:
+      - redis_data:/data
+    command: redis-server --appendonly yes
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - nilelink-network
+
+  # API Gateway
+  api-gateway:
+    build:
+      context: .
+      dockerfile: services/api-gateway/Dockerfile
+    container_name: nilelink-api-gateway
+    environment:
+      NODE_ENV: ${NODE_ENV:-development}
+      PORT: ${API_GATEWAY_PORT:-4000}
+      POSTGRES_URL: postgresql://${POSTGRES_USER:-nilelink}:${POSTGRES_PASSWORD:-nilelink_dev}@postgres:5432/${POSTGRES_DB:-nilelink}
+      REDIS_URL: redis://redis:6379
+    ports:
+      - "${API_GATEWAY_PORT:-4000}:4000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - ./services/api-gateway:/app
+      - /app/node_modules
+    networks:
+      - nilelink-network
+    restart: unless-stopped
+
+  # Event Bus
+  event-bus:
+    build:
+      context: .
+      dockerfile: services/event-bus/Dockerfile
+    container_name: nilelink-event-bus
+    environment:
+      NODE_ENV: ${NODE_ENV:-development}
+      PORT: ${EVENT_BUS_PORT:-4001}
+      REDIS_URL: redis://redis:6379
+      POSTGRES_URL: postgresql://${POSTGRES_USER:-nilelink}:${POSTGRES_PASSWORD:-nilelink_dev}@postgres:5432/${POSTGRES_DB:-nilelink}
+    ports:
+      - "${EVENT_BUS_PORT:-4001}:4001"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - ./services/event-bus:/app
+      - /app/node_modules
+    networks:
+      - nilelink-network
+    restart: unless-stopped
+
+  # Identity Service
+  identity-service:
+    build:
+      context: .
+      dockerfile: services/identity-service/Dockerfile
+    container_name: nilelink-identity-service
+    environment:
+      NODE_ENV: ${NODE_ENV:-development}
+      PORT: 4003
+      POSTGRES_URL: postgresql://${POSTGRES_USER:-nilelink}:${POSTGRES_PASSWORD:-nilelink_dev}@postgres:5432/${POSTGRES_DB:-nilelink}
+      JWT_SECRET: ${JWT_SECRET:-your-super-secret-jwt-key-change-in-production}
+    ports:
+      - "4003:4003"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ./services/identity-service:/app
+      - /app/node_modules
+    networks:
+      - nilelink-network
+    restart: unless-stopped
+
+  # Order Service
+  order-service:
+    build:
+      context: .
+      dockerfile: services/order-service/Dockerfile
+    container_name: nilelink-order-service
+    environment:
+      NODE_ENV: ${NODE_ENV:-development}
+      PORT: 4004
+      POSTGRES_URL: postgresql://${POSTGRES_USER:-nilelink}:${POSTGRES_PASSWORD:-nilelink_dev}@postgres:5432/${POSTGRES_DB:-nilelink}
+      EVENT_BUS_URL: http://event-bus:4001
+    ports:
+      - "4004:4004"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      event-bus:
+        condition: service_started
+    volumes:
+      - ./services/order-service:/app
+      - /app/node_modules
+    networks:
+      - nilelink-network
+    restart: unless-stopped
+
+  # Inventory Service
+  inventory-service:
+    build:
+      context: .
+      dockerfile: services/inventory-service/Dockerfile
+    container_name: nilelink-inventory-service
+    environment:
+      NODE_ENV: ${NODE_ENV:-development}
+      PORT: 4005
+      POSTGRES_URL: postgresql://${POSTGRES_USER:-nilelink}:${POSTGRES_PASSWORD:-nilelink_dev}@postgres:5432/${POSTGRES_DB:-nilelink}
+      EVENT_BUS_URL: http://event-bus:4001
+      AI_ENGINE_URL: http://ai-engine:4002
+    ports:
+      - "4005:4005"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      event-bus:
+        condition: service_started
+    volumes:
+      - ./services/inventory-service:/app
+      - /app/node_modules
+    networks:
+      - nilelink-network
+    restart: unless-stopped
+
+  # Payment Service
+  payment-service:
+    build:
+      context: .
+      dockerfile: services/payment-service/Dockerfile
+    container_name: nilelink-payment-service
+    environment:
+      NODE_ENV: ${NODE_ENV:-development}
+      PORT: 4006
+      POSTGRES_URL: postgresql://${POSTGRES_USER:-nilelink}:${POSTGRES_PASSWORD:-nilelink_dev}@postgres:5432/${POSTGRES_DB:-nilelink}
+      EVENT_BUS_URL: http://event-bus:4001
+    ports:
+      - "4006:4006"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      event-bus:
+        condition: service_started
+    volumes:
+      - ./services/payment-service:/app
+      - /app/node_modules
+    networks:
+      - nilelink-network
+    restart: unless-stopped
+
+  # Delivery Service
+  delivery-service:
+    build:
+      context: .
+      dockerfile: services/delivery-service/Dockerfile
+    container_name: nilelink-delivery-service
+    environment:
+      NODE_ENV: ${NODE_ENV:-development}
+      PORT: 4007
+      POSTGRES_URL: postgresql://${POSTGRES_USER:-nilelink}:${POSTGRES_PASSWORD:-nilelink_dev}@postgres:5432/${POSTGRES_DB:-nilelink}
+      EVENT_BUS_URL: http://event-bus:4001
+      AI_ENGINE_URL: http://ai-engine:4002
+    ports:
+      - "4007:4007"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      event-bus:
+        condition: service_started
+    volumes:
+      - ./services/delivery-service:/app
+      - /app/node_modules
+    networks:
+      - nilelink-network
+    restart: unless-stopped
+
+  # AI Engine
+  ai-engine:
+    build:
+      context: .
+      dockerfile: services/ai-engine/Dockerfile
+    container_name: nilelink-ai-engine
+    environment:
+      NODE_ENV: ${NODE_ENV:-development}
+      PORT: 4002
+      POSTGRES_URL: postgresql://${POSTGRES_USER:-nilelink}:${POSTGRES_PASSWORD:-nilelink_dev}@postgres:5432/${POSTGRES_DB:-nilelink}
+    ports:
+      - "4002:4002"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ./services/ai-engine:/app
+      - /app/node_modules
+    networks:
+      - nilelink-network
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  redis_data:
+
+networks:
+  nilelink-network:
+    driver: bridge
+

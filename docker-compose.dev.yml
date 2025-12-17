@@ -1,0 +1,145 @@
+version: "3.9"
+
+# Development compose file - starts infrastructure + ONE service at a time
+# Usage: docker-compose -f docker-compose.dev.yml up postgres redis
+#        Then: docker-compose -f docker-compose.dev.yml run api-gateway
+
+services:
+  # ============================================================================
+  # Infrastructure - starts first, BEFORE any app services
+  # ============================================================================
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: nilelink-postgres-dev
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-nilelink}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-nilelink_dev}
+      POSTGRES_DB: ${POSTGRES_DB:-nilelink}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data_dev:/var/lib/postgresql/data
+      - ./infrastructure/db/init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-nilelink}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - nilelink-network-dev
+    profiles:
+      - infra
+      - all
+
+  redis:
+    image: redis:7-alpine
+    container_name: nilelink-redis-dev
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    volumes:
+      - redis_data_dev:/data
+    command: redis-server --appendonly yes
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - nilelink-network-dev
+    profiles:
+      - infra
+      - all
+
+  # ============================================================================
+  # Services - build and run individually
+  # ============================================================================
+
+  api-gateway:
+    build:
+      context: .
+      dockerfile: services/api-gateway/Dockerfile
+      args:
+        SERVICE_NAME: api-gateway
+    container_name: nilelink-api-gateway-dev
+    environment:
+      NODE_ENV: ${NODE_ENV:-development}
+      PORT: ${API_GATEWAY_PORT:-4000}
+      POSTGRES_URL: postgresql://${POSTGRES_USER:-nilelink}:${POSTGRES_PASSWORD:-nilelink_dev}@postgres:5432/${POSTGRES_DB:-nilelink}
+      REDIS_URL: redis://redis:6379
+      LOG_LEVEL: debug
+    ports:
+      - "4000:4000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - nilelink-network-dev
+    profiles:
+      - services
+      - all
+    restart: on-failure
+
+  identity-service:
+    build:
+      context: .
+      dockerfile: services/identity-service/Dockerfile
+      args:
+        SERVICE_NAME: identity-service
+    container_name: nilelink-identity-service-dev
+    environment:
+      NODE_ENV: ${NODE_ENV:-development}
+      PORT: ${IDENTITY_SERVICE_PORT:-4001}
+      POSTGRES_URL: postgresql://${POSTGRES_USER:-nilelink}:${POSTGRES_PASSWORD:-nilelink_dev}@postgres:5432/${POSTGRES_DB:-nilelink}
+      REDIS_URL: redis://redis:6379
+      LOG_LEVEL: debug
+    ports:
+      - "4001:4001"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - nilelink-network-dev
+    profiles:
+      - services
+      - all
+    restart: on-failure
+
+  event-bus:
+    build:
+      context: .
+      dockerfile: services/event-bus/Dockerfile
+      args:
+        SERVICE_NAME: event-bus
+    container_name: nilelink-event-bus-dev
+    environment:
+      NODE_ENV: ${NODE_ENV:-development}
+      PORT: ${EVENT_BUS_PORT:-4002}
+      REDIS_URL: redis://redis:6379
+      LOG_LEVEL: debug
+    ports:
+      - "4002:4002"
+    depends_on:
+      redis:
+        condition: service_healthy
+    networks:
+      - nilelink-network-dev
+    profiles:
+      - services
+      - all
+    restart: on-failure
+
+  # Add similar entries for other services...
+  # inventory-service, delivery-service, order-service, payment-service, ai-engine
+
+volumes:
+  postgres_data_dev:
+  redis_data_dev:
+
+networks:
+  nilelink-network-dev:
+    driver: bridge

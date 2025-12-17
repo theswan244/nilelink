@@ -1,0 +1,46 @@
+{
+  "name": "nilelink",
+  "version": "1.0.0",
+  "private": true,
+  "description": "NileLink - Enterprise ecosystem for POS, Delivery, Supplier, Merchant, and Customer systems",
+  "workspaces": [
+    "apps/*",
+    "services/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "pnpm --filter './apps/*' --filter './services/*' dev",
+    "build": "pnpm --filter './packages/*' build && pnpm --filter './apps/*' build && pnpm --filter './services/*' build",
+    "lint": "pnpm --recursive lint",
+    "type-check": "pnpm --recursive type-check",
+    "test": "pnpm --recursive test",
+    "clean": "pnpm --recursive clean && rm -rf node_modules",
+    "docker:up": "docker-compose up -d",
+    "docker:down": "docker-compose down",
+    "docker:build": "docker-compose build",
+    "format": "prettier --write \"**/*.{ts,tsx,js,jsx,json,md}\"",
+    "format:check": "prettier --check \"**/*.{ts,tsx,js,jsx,json,md}\"",
+    "dev:pos": "pnpm --filter '@nilelink/pos' dev",
+    "dev:delivery": "pnpm --filter '@nilelink/delivery' dev",
+    "dev:supplier": "pnpm --filter '@nilelink/supplier' dev",
+    "dev:inventory": "pnpm --filter '@nilelink/inventory' dev",
+    "dev:owner": "pnpm --filter '@nilelink/owner' dev",
+    "dev:customer": "pnpm --filter '@nilelink/customer' dev"
+  },
+  "devDependencies": {
+    "@types/node": "^20.10.0",
+    "@typescript-eslint/eslint-plugin": "^6.13.0",
+    "@typescript-eslint/parser": "^6.13.0",
+    "eslint": "^8.54.0",
+    "eslint-config-prettier": "^9.0.0",
+    "eslint-plugin-import": "^2.29.0",
+    "prettier": "^3.1.0",
+    "typescript": "^5.3.2"
+  },
+  "engines": {
+    "node": ">=20.0.0",
+    "pnpm": ">=8.0.0"
+  },
+  "packageManager": "pnpm@8.15.0"
+}
+

@@ -1,0 +1,33 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "module": "CommonJS",
+    "moduleResolution": "node",
+    "jsx": "react-jsx",
+    "resolveJsonModule": true,
+    "allowJs": true,
+    "checkJs": false,
+    "strict": true,
+    "esModuleInterop": true,
+    "allowSyntheticDefaultImports": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "isolatedModules": true,
+    "declaration": true,
+    "declarationMap": true,
+    "sourceMap": true,
+    "baseUrl": ".",
+    "paths": {
+      "@nilelink/shared": ["./packages/shared/src"],
+      "@nilelink/types": ["./packages/types/src"],
+      "@nilelink/config": ["./packages/config/src"],
+      "@nilelink/web3": ["./packages/web3/src"],
+      "@nilelink/db": ["./packages/db/src"],
+      "@nilelink/ui": ["./packages/ui/src"],
+      "@nilelink/offline": ["./packages/offline/src"]
+    }
+  },
+  "exclude": ["node_modules", "dist", "build", ".next", "**/node_modules", "**/dist"]
+}
+

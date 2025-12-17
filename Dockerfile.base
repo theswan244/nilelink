@@ -1,0 +1,59 @@
+# Base image with pnpm and dependencies installed
+# This layer is meant to be cached and reused across all services
+
+FROM node:20-alpine AS base
+
+# Install pnpm
+RUN corepack enable && corepack prepare pnpm@8.15.0 --activate
+
+WORKDIR /app
+
+# Copy workspace config files (these rarely change)
+COPY package.json pnpm-workspace.yaml tsconfig.json ./
+COPY pnpm-lock.yaml* ./
+
+# Fetch dependencies (this caches dependencies separately from code)
+# Use --offline to avoid network calls during install
+RUN pnpm fetch --prod
+
+# ============================================================================
+# Builder stage - builds all shared packages
+# ============================================================================
+FROM base AS builder
+
+WORKDIR /app
+
+# Install full dependencies (including dev deps for build)
+RUN pnpm install --frozen-lockfile --offline
+
+# Copy all packages (shared libraries)
+COPY packages ./packages
+
+# Copy services (we'll only build what we need)
+COPY services ./services
+
+# Build shared packages SEQUENTIALLY (memory friendly)
+# Do NOT build all at once - this exhausts RAM
+RUN pnpm --filter './packages/types' build && \
+    pnpm --filter './packages/config' build && \
+    pnpm --filter './packages/shared' build && \
+    pnpm --filter './packages/db' build && \
+    pnpm --filter './packages/ui' build && \
+    pnpm --filter './packages/offline' build && \
+    pnpm --filter './packages/web3' build
+
+# ============================================================================
+# Runtime base - minimal with only prod dependencies
+# ============================================================================
+FROM base AS runtime
+
+WORKDIR /app
+
+# Install ONLY prod dependencies
+RUN pnpm install --frozen-lockfile --offline --prod
+
+# Copy pre-built shared packages from builder
+COPY --from=builder /app/dist/packages ./dist/packages
+
+# Copy node_modules (already available from pnpm install)
+# This is implicit - pnpm install already created them

@@ -1,0 +1,74 @@
+# Service-specific Dockerfile template
+# Usage: Build this with build context = project root
+# Example: docker build -f services/api-gateway/Dockerfile -t api-gateway .
+
+# ARG SERVICE_NAME is injected at build time
+# Example: --build-arg SERVICE_NAME=api-gateway
+
+ARG SERVICE_NAME=api-gateway
+
+# ============================================================================
+# Builder stage - builds this specific service
+# ============================================================================
+FROM node:20-alpine AS builder
+
+RUN corepack enable && corepack prepare pnpm@8.15.0 --activate
+
+WORKDIR /app
+
+# Copy workspace config
+COPY package.json pnpm-workspace.yaml tsconfig.json ./
+COPY pnpm-lock.yaml* ./
+
+# Fetch only what we need
+RUN pnpm fetch --prod
+
+# Install dev dependencies for building
+RUN pnpm install --frozen-lockfile --offline
+
+# Copy packages and this service
+COPY packages ./packages
+COPY services/${SERVICE_NAME} ./services/${SERVICE_NAME}
+
+# Build shared packages in correct order (required for service build)
+RUN pnpm --filter './packages/types' build && \
+    pnpm --filter './packages/config' build && \
+    pnpm --filter './packages/shared' build && \
+    pnpm --filter './packages/db' build && \
+    pnpm --filter './packages/ui' build && \
+    pnpm --filter './packages/offline' build && \
+    pnpm --filter './packages/web3' build
+
+# Build this specific service
+RUN pnpm --filter "@nilelink/${SERVICE_NAME}" build
+
+# ============================================================================
+# Runtime stage - minimal final image
+# ============================================================================
+FROM node:20-alpine AS runtime
+
+RUN corepack enable && corepack prepare pnpm@8.15.0 --activate
+
+WORKDIR /app
+
+ARG SERVICE_NAME
+
+# Copy workspace files
+COPY package.json pnpm-workspace.yaml tsconfig.json ./
+COPY pnpm-lock.yaml* ./
+
+# Install ONLY production dependencies (minimal)
+RUN pnpm fetch --prod && pnpm install --frozen-lockfile --offline --prod
+
+# Copy built packages from builder
+COPY --from=builder /app/dist/packages ./dist/packages
+
+# Copy built service from builder
+COPY --from=builder /app/dist/services/${SERVICE_NAME} ./dist/services/${SERVICE_NAME}
+
+# Set working directory for service
+WORKDIR /app/services/${SERVICE_NAME}
+
+# Service runs from /app/services/SERVICE, so relative paths work
+# But node_modules are at /app/node_modules - Node.js finds them automatically
+CMD ["node", "../../dist/services/${SERVICE_NAME}/src/index.js"]
