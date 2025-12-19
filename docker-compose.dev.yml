@@ -67,6 +67,12 @@ services:
       PORT: ${API_GATEWAY_PORT:-4000}
       POSTGRES_URL: postgresql://${POSTGRES_USER:-nilelink}:${POSTGRES_PASSWORD:-nilelink_dev}@postgres:5432/${POSTGRES_DB:-nilelink}
       REDIS_URL: redis://redis:6379
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-redis_dev}
+      EVENT_BUS_URL: http://event-bus:4002
+      JWT_SECRET: ${JWT_SECRET:-dev_secret_change_in_prod}
+      ENCRYPTION_KEY: ${ENCRYPTION_KEY:-dev_key_change_in_prod_min32chars}
+      WEB3_RPC_URL: ${WEB3_RPC_URL:-http://localhost:8545}
+      WEB3_CHAIN_ID: ${WEB3_CHAIN_ID:-1}
       LOG_LEVEL: debug
     ports:
       - "4000:4000"
@@ -75,8 +81,16 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
+      event-bus:
+        condition: service_started
     networks:
       - nilelink-network-dev
+    # healthcheck disabled during development
+    # healthcheck:
+    #   test: ["CMD", "curl", "-f", "http://localhost:4000/health"]
+    #   interval: 5s
+    #   timeout: 3s
+    #   retries: 10
     profiles:
       - services
       - all
@@ -94,6 +108,11 @@ services:
       PORT: ${IDENTITY_SERVICE_PORT:-4001}
       POSTGRES_URL: postgresql://${POSTGRES_USER:-nilelink}:${POSTGRES_PASSWORD:-nilelink_dev}@postgres:5432/${POSTGRES_DB:-nilelink}
       REDIS_URL: redis://redis:6379
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-redis_dev}
+      JWT_SECRET: ${JWT_SECRET:-dev_secret_change_in_prod}
+      ENCRYPTION_KEY: ${ENCRYPTION_KEY:-dev_key_change_in_prod_min32chars}
+      WEB3_RPC_URL: ${WEB3_RPC_URL:-http://localhost:8545}
+      WEB3_CHAIN_ID: ${WEB3_CHAIN_ID:-1}
       LOG_LEVEL: debug
     ports:
       - "4001:4001"
@@ -104,6 +123,12 @@ services:
         condition: service_healthy
     networks:
       - nilelink-network-dev
+    # healthcheck disabled during development
+    # healthcheck:
+    #   test: ["CMD", "curl", "-f", "http://localhost:4001/health"]
+    #   interval: 5s
+    #   timeout: 3s
+    #   retries: 10
     profiles:
       - services
       - all
@@ -120,6 +145,11 @@ services:
       NODE_ENV: ${NODE_ENV:-development}
       PORT: ${EVENT_BUS_PORT:-4002}
       REDIS_URL: redis://redis:6379
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-redis_dev}
+      JWT_SECRET: ${JWT_SECRET:-dev_secret_change_in_prod}
+      ENCRYPTION_KEY: ${ENCRYPTION_KEY:-dev_key_change_in_prod_min32chars}
+      WEB3_RPC_URL: ${WEB3_RPC_URL:-http://localhost:8545}
+      WEB3_CHAIN_ID: ${WEB3_CHAIN_ID:-1}
       LOG_LEVEL: debug
     ports:
       - "4002:4002"
@@ -128,13 +158,221 @@ services:
         condition: service_healthy
     networks:
       - nilelink-network-dev
+    # healthcheck disabled during development
+    # healthcheck:
+    #   test: ["CMD", "curl", "-f", "http://localhost:4002/health"]
+    #   interval: 5s
+    #   timeout: 3s
+    #   retries: 10
     profiles:
       - services
       - all
     restart: on-failure
 
-  # Add similar entries for other services...
-  # inventory-service, delivery-service, order-service, payment-service, ai-engine
+  order-service:
+    build:
+      context: .
+      dockerfile: services/order-service/Dockerfile
+      args:
+        SERVICE_NAME: order-service
+    container_name: nilelink-order-service-dev
+    environment:
+      NODE_ENV: ${NODE_ENV:-development}
+      PORT: ${ORDER_SERVICE_PORT:-4004}
+      POSTGRES_URL: postgresql://${POSTGRES_USER:-nilelink}:${POSTGRES_PASSWORD:-nilelink_dev}@postgres:5432/${POSTGRES_DB:-nilelink}
+      REDIS_URL: redis://redis:6379
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-redis_dev}
+      EVENT_BUS_URL: http://event-bus:4002
+      JWT_SECRET: ${JWT_SECRET:-dev_secret_change_in_prod}
+      ENCRYPTION_KEY: ${ENCRYPTION_KEY:-dev_key_change_in_prod_min32chars}
+      WEB3_RPC_URL: ${WEB3_RPC_URL:-http://localhost:8545}
+      WEB3_CHAIN_ID: ${WEB3_CHAIN_ID:-1}
+      LOG_LEVEL: debug
+    ports:
+      - "4004:4004"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      event-bus:
+        condition: service_started
+    networks:
+      - nilelink-network-dev
+    # healthcheck disabled during development
+    # healthcheck:
+    #   test: ["CMD", "curl", "-f", "http://localhost:4004/health"]
+    #   interval: 5s
+    #   timeout: 3s
+    #   retries: 10
+    profiles:
+      - services
+      - all
+    restart: on-failure
+
+  inventory-service:
+    build:
+      context: .
+      dockerfile: services/inventory-service/Dockerfile
+      args:
+        SERVICE_NAME: inventory-service
+    container_name: nilelink-inventory-service-dev
+    environment:
+      NODE_ENV: ${NODE_ENV:-development}
+      PORT: ${INVENTORY_SERVICE_PORT:-4005}
+      POSTGRES_URL: postgresql://${POSTGRES_USER:-nilelink}:${POSTGRES_PASSWORD:-nilelink_dev}@postgres:5432/${POSTGRES_DB:-nilelink}
+      REDIS_URL: redis://redis:6379
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-redis_dev}
+      EVENT_BUS_URL: http://event-bus:4002
+      JWT_SECRET: ${JWT_SECRET:-dev_secret_change_in_prod}
+      ENCRYPTION_KEY: ${ENCRYPTION_KEY:-dev_key_change_in_prod_min32chars}
+      WEB3_RPC_URL: ${WEB3_RPC_URL:-http://localhost:8545}
+      WEB3_CHAIN_ID: ${WEB3_CHAIN_ID:-1}
+      LOG_LEVEL: debug
+    ports:
+      - "4005:4005"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      event-bus:
+        condition: service_started
+    networks:
+      - nilelink-network-dev
+    # healthcheck disabled during development
+    # healthcheck:
+    #   test: ["CMD", "curl", "-f", "http://localhost:4005/health"]
+    #   interval: 5s
+    #   timeout: 3s
+    #   retries: 10
+    profiles:
+      - services
+      - all
+    restart: on-failure
+
+  payment-service:
+    build:
+      context: .
+      dockerfile: services/payment-service/Dockerfile
+      args:
+        SERVICE_NAME: payment-service
+    container_name: nilelink-payment-service-dev
+    environment:
+      NODE_ENV: ${NODE_ENV:-development}
+      PORT: ${PAYMENT_SERVICE_PORT:-4006}
+      POSTGRES_URL: postgresql://${POSTGRES_USER:-nilelink}:${POSTGRES_PASSWORD:-nilelink_dev}@postgres:5432/${POSTGRES_DB:-nilelink}
+      REDIS_URL: redis://redis:6379
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-redis_dev}
+      EVENT_BUS_URL: http://event-bus:4002
+      JWT_SECRET: ${JWT_SECRET:-dev_secret_change_in_prod}
+      ENCRYPTION_KEY: ${ENCRYPTION_KEY:-dev_key_change_in_prod_min32chars}
+      WEB3_RPC_URL: ${WEB3_RPC_URL:-http://localhost:8545}
+      WEB3_CHAIN_ID: ${WEB3_CHAIN_ID:-1}
+      LOG_LEVEL: debug
+    ports:
+      - "4006:4006"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      event-bus:
+        condition: service_started
+    networks:
+      - nilelink-network-dev
+    # healthcheck disabled during development
+    # healthcheck:
+    #   test: ["CMD", "curl", "-f", "http://localhost:4006/health"]
+    #   interval: 5s
+    #   timeout: 3s
+    #   retries: 10
+    profiles:
+      - services
+      - all
+    restart: on-failure
+
+  delivery-service:
+    build:
+      context: .
+      dockerfile: services/delivery-service/Dockerfile
+      args:
+        SERVICE_NAME: delivery-service
+    container_name: nilelink-delivery-service-dev
+    environment:
+      NODE_ENV: ${NODE_ENV:-development}
+      PORT: ${DELIVERY_SERVICE_PORT:-4007}
+      POSTGRES_URL: postgresql://${POSTGRES_USER:-nilelink}:${POSTGRES_PASSWORD:-nilelink_dev}@postgres:5432/${POSTGRES_DB:-nilelink}
+      REDIS_URL: redis://redis:6379
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-redis_dev}
+      EVENT_BUS_URL: http://event-bus:4002
+      JWT_SECRET: ${JWT_SECRET:-dev_secret_change_in_prod}
+      ENCRYPTION_KEY: ${ENCRYPTION_KEY:-dev_key_change_in_prod_min32chars}
+      WEB3_RPC_URL: ${WEB3_RPC_URL:-http://localhost:8545}
+      WEB3_CHAIN_ID: ${WEB3_CHAIN_ID:-1}
+      LOG_LEVEL: debug
+    ports:
+      - "4007:4007"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      event-bus:
+        condition: service_started
+    networks:
+      - nilelink-network-dev
+    # healthcheck disabled during development
+    # healthcheck:
+    #   test: ["CMD", "curl", "-f", "http://localhost:4007/health"]
+    #   interval: 5s
+    #   timeout: 3s
+    #   retries: 10
+    profiles:
+      - services
+      - all
+    restart: on-failure
+
+  ai-engine:
+    build:
+      context: .
+      dockerfile: services/ai-engine/Dockerfile
+      args:
+        SERVICE_NAME: ai-engine
+    container_name: nilelink-ai-engine-dev
+    environment:
+      NODE_ENV: ${NODE_ENV:-development}
+      PORT: ${AI_ENGINE_PORT:-4008}
+      POSTGRES_URL: postgresql://${POSTGRES_USER:-nilelink}:${POSTGRES_PASSWORD:-nilelink_dev}@postgres:5432/${POSTGRES_DB:-nilelink}
+      REDIS_URL: redis://redis:6379
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-redis_dev}
+      EVENT_BUS_URL: http://event-bus:4002
+      JWT_SECRET: ${JWT_SECRET:-dev_secret_change_in_prod}
+      ENCRYPTION_KEY: ${ENCRYPTION_KEY:-dev_key_change_in_prod_min32chars}
+      WEB3_RPC_URL: ${WEB3_RPC_URL:-http://localhost:8545}
+      WEB3_CHAIN_ID: ${WEB3_CHAIN_ID:-1}
+      LOG_LEVEL: debug
+    ports:
+      - "4008:4008"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      event-bus:
+        condition: service_started
+    networks:
+      - nilelink-network-dev
+    # healthcheck disabled during development
+    # healthcheck:
+    #   test: ["CMD", "curl", "-f", "http://localhost:4008/health"]
+    #   interval: 5s
+    #   timeout: 3s
+    #   retries: 10
+    profiles:
+      - services
+      - all
+    restart: on-failure
 
 volumes:
   postgres_data_dev:

@@ -741,6 +741,9 @@ importers:
       '@nilelink/web3':
         specifier: workspace:*
         version: link:../../packages/web3
+      cors:
+        specifier: ^2.8.5
+        version: 2.8.5
       express:
         specifier: ^4.18.2
         version: 4.22.1

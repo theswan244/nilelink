@@ -20,15 +20,13 @@ WORKDIR /app
 COPY package.json pnpm-workspace.yaml tsconfig.json ./
 COPY pnpm-lock.yaml* ./
 
-# Fetch only what we need
-RUN pnpm fetch --prod
-
-# Install dev dependencies for building
-RUN pnpm install --frozen-lockfile --offline
-
-# Copy packages and this service
+# Copy packages and this service FIRST so pnpm knows about local packages
 COPY packages ./packages
 COPY services/${SERVICE_NAME} ./services/${SERVICE_NAME}
+
+# Install ALL dependencies (including dev for building)
+# NO fetch step - just direct install from lockfile and network if needed
+RUN pnpm install --frozen-lockfile
 
 # Build shared packages in correct order (required for service build)
 RUN pnpm --filter './packages/types' build && \
@@ -58,7 +56,7 @@ COPY package.json pnpm-workspace.yaml tsconfig.json ./
 COPY pnpm-lock.yaml* ./
 
 # Install ONLY production dependencies (minimal)
-RUN pnpm fetch --prod && pnpm install --frozen-lockfile --offline --prod
+RUN pnpm fetch --prod && pnpm install --frozen-lockfile --prefer-offline --prod
 
 # Copy built packages from builder
 COPY --from=builder /app/dist/packages ./dist/packages

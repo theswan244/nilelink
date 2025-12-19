@@ -12,10 +12,6 @@ WORKDIR /app
 COPY package.json pnpm-workspace.yaml tsconfig.json ./
 COPY pnpm-lock.yaml* ./
 
-# Fetch dependencies (this caches dependencies separately from code)
-# Use --offline to avoid network calls during install
-RUN pnpm fetch --prod
-
 # ============================================================================
 # Builder stage - builds all shared packages
 # ============================================================================
@@ -23,14 +19,15 @@ FROM base AS builder
 
 WORKDIR /app
 
-# Install full dependencies (including dev deps for build)
-RUN pnpm install --frozen-lockfile --offline
-
-# Copy all packages (shared libraries)
+# Copy all packages FIRST so pnpm knows about local packages
 COPY packages ./packages
 
 # Copy services (we'll only build what we need)
 COPY services ./services
+
+# Install ALL dependencies (including dev deps for build)
+# NO fetch step - just direct install from lockfile and network if needed
+RUN pnpm install --frozen-lockfile
 
 # Build shared packages SEQUENTIALLY (memory friendly)
 # Do NOT build all at once - this exhausts RAM
@@ -50,7 +47,7 @@ FROM base AS runtime
 WORKDIR /app
 
 # Install ONLY prod dependencies
-RUN pnpm install --frozen-lockfile --offline --prod
+RUN pnpm install --frozen-lockfile --prefer-offline --prod
 
 # Copy pre-built shared packages from builder
 COPY --from=builder /app/dist/packages ./dist/packages
