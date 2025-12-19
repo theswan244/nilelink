@@ -85,12 +85,12 @@ services:
         condition: service_started
     networks:
       - nilelink-network-dev
-    # healthcheck disabled during development
     # healthcheck:
     #   test: ["CMD", "curl", "-f", "http://localhost:4000/health"]
-    #   interval: 5s
-    #   timeout: 3s
-    #   retries: 10
+    #   interval: 10s
+    #   timeout: 5s
+    #   retries: 3
+    #   start_period: 15s
     profiles:
       - services
       - all
