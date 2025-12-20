@@ -234,6 +234,31 @@ services:
       - nilelink-network
     restart: unless-stopped
 
+  # Analytics Service
+  analytics-service:
+    build:
+      context: .
+      dockerfile: services/analytics-service/Dockerfile
+    container_name: nilelink-analytics-service
+    environment:
+      NODE_ENV: ${NODE_ENV:-development}
+      PORT: 3007
+      POSTGRES_URL: postgresql://${POSTGRES_USER:-nilelink}:${POSTGRES_PASSWORD:-nilelink_dev}@postgres:5432/${POSTGRES_DB:-nilelink}
+      REDIS_URL: redis://redis:6379
+    ports:
+      - "3007:3007"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - ./services/analytics-service:/app
+      - /app/node_modules
+    networks:
+      - nilelink-network
+    restart: unless-stopped
+
 volumes:
   postgres_data:
   redis_data:
