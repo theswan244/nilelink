@@ -1,10 +1,28 @@
-import express from 'express';
-import cors from 'cors';
-import helmet from 'helmet';
-import rateLimit from 'express-rate-limit';
-import { createProxyMiddleware } from 'http-proxy-middleware';
 import { config } from '@nilelink/config';
 import { authenticate } from '@nilelink/shared';
+import cors from 'cors';
+import express from 'express';
+import helmet from 'helmet';
+import { createProxyMiddleware } from 'http-proxy-middleware';
+
+import {
+  userAgentFilter,
+  botDetection,
+  suspiciousPatternDetection,
+  ipReputationCheck,
+} from './middleware/ddos-protection';
+import {
+  ipRateLimiter,
+  userRateLimiter,
+  paymentRateLimiter,
+  searchRateLimiter,
+  loginRateLimiter,
+  registerRateLimiter,
+  adaptiveRateLimiter,
+  requestTracker,
+  closeRateLimitRedis,
+} from './middleware/rate-limit';
+import monitoringRoutes from './routes/monitoring.routes';
 
 const app = express();
 
@@ -16,20 +34,31 @@ app.use(
     credentials: config.cors.credentials,
   })
 );
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+app.use(express.json({ limit: '10mb' }));
+app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
-// Rate limiting
-const limiter = rateLimit({
-  windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 100, // limit each IP to 100 requests per windowMs
-});
-app.use('/api/', limiter);
+// Request tracking for monitoring
+app.use(requestTracker);
 
-// Health check
+// DDoS Protection Layer
+app.use(userAgentFilter);
+app.use(botDetection);
+app.use(suspiciousPatternDetection);
+app.use(ipReputationCheck);
+
+// Adaptive rate limiting (detects unusual patterns)
+app.use(adaptiveRateLimiter);
+
+// Per-IP rate limiting (global)
+app.use('/api/', ipRateLimiter);
+
+// Health check (no rate limiting)
 app.get('/health', (req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() });
 });
+
+// Monitoring routes (protected, no rate limiting for admins)
+app.use('/admin', monitoringRoutes);
 
 // Service routing
 const services = {
@@ -41,46 +70,115 @@ const services = {
   ai: process.env.AI_ENGINE_URL || 'http://localhost:4002',
 };
 
-// Public routes (no auth required)
-app.use('/api/v1/auth', createProxyMiddleware({
-  target: services.identity,
-  changeOrigin: true,
-  pathRewrite: { '^/api/v1/auth': '/api/v1/auth' },
-}));
+// Public Auth Routes (stricter rate limiting)
+app.use(
+  '/api/v1/auth/login',
+  loginRateLimiter,
+  createProxyMiddleware({
+    target: services.identity,
+    changeOrigin: true,
+    pathRewrite: { '^/api/v1/auth/login': '/api/v1/auth/login' },
+  })
+);
 
-// Protected routes (auth required)
-app.use('/api/v1/orders', authenticate, createProxyMiddleware({
-  target: services.order,
-  changeOrigin: true,
-  pathRewrite: { '^/api/v1/orders': '/api/v1/orders' },
-}));
+app.use(
+  '/api/v1/auth/register',
+  registerRateLimiter,
+  createProxyMiddleware({
+    target: services.identity,
+    changeOrigin: true,
+    pathRewrite: { '^/api/v1/auth/register': '/api/v1/auth/register' },
+  })
+);
 
-app.use('/api/v1/inventory', authenticate, createProxyMiddleware({
-  target: services.inventory,
-  changeOrigin: true,
-  pathRewrite: { '^/api/v1/inventory': '/api/v1/inventory' },
-}));
+// Other auth routes (normal rate limiting)
+app.use(
+  '/api/v1/auth',
+  createProxyMiddleware({
+    target: services.identity,
+    changeOrigin: true,
+    pathRewrite: { '^/api/v1/auth': '/api/v1/auth' },
+  })
+);
 
-app.use('/api/v1/payments', authenticate, createProxyMiddleware({
-  target: services.payment,
-  changeOrigin: true,
-  pathRewrite: { '^/api/v1/payments': '/api/v1/payments' },
-}));
+// Protected Routes (auth required + per-user rate limiting)
 
-app.use('/api/v1/deliveries', authenticate, createProxyMiddleware({
-  target: services.delivery,
-  changeOrigin: true,
-  pathRewrite: { '^/api/v1/deliveries': '/api/v1/deliveries' },
-}));
+// Orders
+app.use(
+  '/api/v1/orders',
+  authenticate,
+  userRateLimiter,
+  createProxyMiddleware({
+    target: services.order,
+    changeOrigin: true,
+    pathRewrite: { '^/api/v1/orders': '/api/v1/orders' },
+  })
+);
 
-app.use('/api/v1/ai', authenticate, createProxyMiddleware({
-  target: services.ai,
-  changeOrigin: true,
-  pathRewrite: { '^/api/v1/ai': '/api/v1/ai' },
-}));
+// Inventory with search rate limiting
+app.use(
+  '/api/v1/inventory/search',
+  authenticate,
+  userRateLimiter,
+  searchRateLimiter,
+  createProxyMiddleware({
+    target: services.inventory,
+    changeOrigin: true,
+    pathRewrite: { '^/api/v1/inventory/search': '/api/v1/inventory/search' },
+  })
+);
+
+app.use(
+  '/api/v1/inventory',
+  authenticate,
+  userRateLimiter,
+  createProxyMiddleware({
+    target: services.inventory,
+    changeOrigin: true,
+    pathRewrite: { '^/api/v1/inventory': '/api/v1/inventory' },
+  })
+);
+
+// Payments (strictest rate limiting)
+app.use(
+  '/api/v1/payments',
+  authenticate,
+  userRateLimiter,
+  paymentRateLimiter,
+  createProxyMiddleware({
+    target: services.payment,
+    changeOrigin: true,
+    pathRewrite: { '^/api/v1/payments': '/api/v1/payments' },
+  })
+);
+
+// Deliveries
+app.use(
+  '/api/v1/deliveries',
+  authenticate,
+  userRateLimiter,
+  createProxyMiddleware({
+    target: services.delivery,
+    changeOrigin: true,
+    pathRewrite: { '^/api/v1/deliveries': '/api/v1/deliveries' },
+  })
+);
+
+// AI Engine with search rate limiting
+app.use(
+  '/api/v1/ai',
+  authenticate,
+  userRateLimiter,
+  searchRateLimiter,
+  createProxyMiddleware({
+    target: services.ai,
+    changeOrigin: true,
+    pathRewrite: { '^/api/v1/ai': '/api/v1/ai' },
+  })
+);
 
 // Error handling middleware
-app.use((err: Error, req: express.Request, res: express.Response, next: express.NextFunction) => {
+app.use((err: Error, req: express.Request, res: express.Response, _next: express.NextFunction) => {
   console.error('Error:', err);
   res.status(500).json({
     success: false,
@@ -104,9 +202,37 @@ app.use((req, res) => {
 
 const PORT = config.port || 4000;
 
-app.listen(PORT, () => {
+const server = app.listen(PORT, () => {
   console.log(`🚀 API Gateway running on port ${PORT}`);
   console.log(`📊 Environment: ${config.env}`);
   console.log(`🔗 Routing to services:`, services);
+  console.log(`🛡️ Rate limiting & DDoS protection enabled`);
+  console.log(`📈 Redis-backed sliding window rate limiting active`);
 });
 
+// Graceful shutdown
+const gracefulShutdown = async (signal: string) => {
+  console.log(`\n🛑 ${signal} received, shutting down gracefully...`);
+
+  server.close(async () => {
+    console.log('✅ HTTP server closed');
+
+    try {
+      await closeRateLimitRedis();
+      console.log('✅ Rate limit Redis connection closed');
+    } catch (error) {
+      console.error('❌ Error closing rate limit Redis:', error);
+    }
+
+    process.exit(0);
+  });
+
+  // Force shutdown after 30 seconds
+  setTimeout(() => {
+    console.error('⚠️ Forced shutdown after timeout');
+    process.exit(1);
+  }, 30000);
+};
+
+process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));
+process.on('SIGINT', () => gracefulShutdown('SIGINT'));
