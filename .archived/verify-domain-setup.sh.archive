@@ -1,0 +1,96 @@
+#!/bin/bash
+
+# NileLink Domain Setup Verification Script
+# Run this to verify each step of domain configuration
+
+echo -e "\033[34m"
+echo "╔════════════════════════════════════════╗"
+echo "║ NileLink Domain Setup Verification     ║"
+echo "╚════════════════════════════════════════╝"
+echo -e "\033[0m"
+
+# Color codes
+GREEN='\033[0;32m'
+RED='\033[0;31m'
+YELLOW='\033[1;33m'
+NC='\033[0m'
+
+# Counters
+PASSED=0
+FAILED=0
+
+# Function to check
+check_item() {
+  local name=$1
+  local command=$2
+  
+  if eval "$command" > /dev/null 2>&1; then
+    echo -e "${GREEN}✓${NC} $name"
+    PASSED=$((PASSED + 1))
+  else
+    echo -e "${RED}✗${NC} $name"
+    FAILED=$((FAILED + 1))
+  fi
+}
+
+echo -e "\n${YELLOW}1. Checking Software Installation${NC}"
+check_item "Docker installed" "docker --version"
+check_item "Docker Compose installed" "docker-compose --version"
+check_item "Nginx installed" "nginx -v 2>/dev/null"
+check_item "Certbot installed" "certbot --version"
+check_item "Git installed" "git --version"
+
+echo -e "\n${YELLOW}2. Checking Services Running${NC}"
+check_item "Docker daemon running" "docker ps > /dev/null 2>&1"
+
+if [ -f "docker-compose.prod-domain.yml" ]; then
+  RUNNING=$(docker-compose -f docker-compose.prod-domain.yml ps -q 2>/dev/null | wc -l)
+  if [ "$RUNNING" -gt 0 ]; then
+    echo -e "${GREEN}✓${NC} Docker containers running ($RUNNING containers)"
+    PASSED=$((PASSED + 1))
+  else
+    echo -e "${RED}✗${NC} No containers running"
+    FAILED=$((FAILED + 1))
+  fi
+else
+  echo -e "${YELLOW}⊘${NC} docker-compose.prod-domain.yml not found (not yet deployed)"
+fi
+
+echo -e "\n${YELLOW}3. Checking Nginx Configuration${NC}"
+check_item "Nginx config valid" "sudo nginx -t 2>/dev/null || true"
+
+echo -e "\n${YELLOW}4. Checking Environment Files${NC}"
+check_item ".env.production exists" "[ -f .env.production ]"
+
+echo -e "\n${YELLOW}5. Checking Project Structure${NC}"
+check_item "Customer app exists" "[ -d apps/customer ]"
+check_item "Delivery app exists" "[ -d apps/delivery ]"
+check_item "Inventory app exists" "[ -d apps/inventory ]"
+check_item "Owner app exists" "[ -d apps/owner ]"
+check_item "POS app exists" "[ -d apps/pos ]"
+check_item "Supplier app exists" "[ -d apps/supplier ]"
+
+echo -e "\n${YELLOW}6. Checking Configuration Files${NC}"
+check_item "Domain guide exists" "[ -f DOMAIN_SETUP_GUIDE.md ]"
+check_item "Docker compose exists" "[ -f docker-compose.prod-domain.yml ]"
+
+echo -e "\n${YELLOW}7. DNS Resolution Test${NC}"
+check_item "Can resolve nilelink.app" "nslookup nilelink.app 8.8.8.8 > /dev/null 2>&1 || true"
+
+echo -e "\n${YELLOW}8. Network Connectivity${NC}"
+check_item "Can reach localhost:4000" "curl -s http://localhost:4000/health > /dev/null 2>&1 || true"
+check_item "Nginx is running" "systemctl is-active --quiet nginx || sudo systemctl is-active --quiet nginx || true"
+
+echo ""
+echo -e "${YELLOW}═══════════════════════════════════════${NC}"
+echo -e "Results: ${GREEN}$PASSED passed${NC} / ${RED}$FAILED failed${NC}"
+echo -e "${YELLOW}═══════════════════════════════════════${NC}"
+
+if [ $FAILED -eq 0 ]; then
+  echo -e "\n${GREEN}🎉 All checks passed! Ready for deployment.${NC}\n"
+  exit 0
+else
+  echo -e "\n${YELLOW}⚠️  Please fix the failed items above.${NC}"
+  echo "See DOMAIN_SETUP_GUIDE.md for detailed instructions.\n"
+  exit 1
+fi

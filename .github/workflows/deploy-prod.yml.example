@@ -1,0 +1,27 @@
+# Example CI/CD workflow for production deployment
+# Optional - only if you want automated deployments
+
+name: Deploy to Production
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'apps/**'
+      - 'services/**'
+      - 'packages/**'
+      - 'infrastructure/**'
+      - 'docker-compose.prod.yml'
+
+env:
+  REGISTRY: ghcr.io
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - name: Build and deploy
+        run: |
+          echo "Configure your deployment command here"
+          echo "Example: SSH to prod server and run docker-compose up -d"

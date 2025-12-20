@@ -31,14 +31,14 @@ app.get('/health', (req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() });
 });
 
-// Service routing
+// Service routing (using Docker network service names when available)
 const services = {
-  identity: process.env.IDENTITY_SERVICE_URL || 'http://localhost:4003',
-  order: process.env.ORDER_SERVICE_URL || 'http://localhost:4004',
-  inventory: process.env.INVENTORY_SERVICE_URL || 'http://localhost:4005',
-  payment: process.env.PAYMENT_SERVICE_URL || 'http://localhost:4006',
-  delivery: process.env.DELIVERY_SERVICE_URL || 'http://localhost:4007',
-  ai: process.env.AI_ENGINE_URL || 'http://localhost:4002',
+  identity: process.env.IDENTITY_SERVICE_URL || 'http://identity-service:4001',
+  order: process.env.ORDER_SERVICE_URL || 'http://order-service:4004',
+  inventory: process.env.INVENTORY_SERVICE_URL || 'http://inventory-service:4005',
+  payment: process.env.PAYMENT_SERVICE_URL || 'http://payment-service:4006',
+  delivery: process.env.DELIVERY_SERVICE_URL || 'http://delivery-service:4007',
+  ai: process.env.AI_ENGINE_URL || 'http://ai-engine:4008',
 };
 
 // Public routes (no auth required)

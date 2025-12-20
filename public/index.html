@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NileLink - Enterprise POS & Delivery Ecosystem</title>
+    <meta name="description" content="Professional point of sale, delivery management, and merchant ecosystem. Early access testing.">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            width: 100%;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 60px;
+            color: white;
+            animation: fadeIn 0.6s ease-in;
+        }
+        
+        .logo {
+            font-size: 48px;
+            margin-bottom: 20px;
+        }
+        
+        .header h1 {
+            font-size: 48px;
+            margin-bottom: 15px;
+            font-weight: 700;
+        }
+        
+        .header .subtitle {
+            font-size: 20px;
+            opacity: 0.95;
+            margin-bottom: 10px;
+            font-weight: 300;
+        }
+        
+        .header .badge {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            margin-top: 15px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        .apps-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px;
+            margin-bottom: 50px;
+        }
+        
+        .app-card {
+            background: white;
+            padding: 35px;
+            border-radius: 16px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+            text-decoration: none;
+            color: inherit;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            flex-direction: column;
+            animation: slideUp 0.6s ease-out forwards;
+            opacity: 0;
+        }
+        
+        .app-card:nth-child(1) { animation-delay: 0.1s; }
+        .app-card:nth-child(2) { animation-delay: 0.2s; }
+        .app-card:nth-child(3) { animation-delay: 0.3s; }
+        .app-card:nth-child(4) { animation-delay: 0.4s; }
+        .app-card:nth-child(5) { animation-delay: 0.5s; }
+        .app-card:nth-child(6) { animation-delay: 0.6s; }
+        
+        .app-card:hover {
+            transform: translateY(-12px);
+            box-shadow: 0 25px 60px rgba(102, 126, 234, 0.25);
+        }
+        
+        .app-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+        
+        .app-card h3 {
+            color: #667eea;
+            font-size: 20px;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+        
+        .app-card p {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 20px;
+            flex-grow: 1;
+            line-height: 1.6;
+        }
+        
+        .app-card a {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            font-size: 14px;
+            align-self: flex-start;
+        }
+        
+        .app-card a:hover {
+            transform: translateX(4px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .api-section {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 30px;
+            border-radius: 16px;
+            margin-bottom: 40px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+            animation: slideUp 0.6s ease-out 0.7s both;
+        }
+        
+        .api-section h2 {
+            color: #667eea;
+            font-size: 24px;
+            margin-bottom: 15px;
+        }
+        
+        .api-section p {
+            color: #666;
+            margin-bottom: 15px;
+            line-height: 1.6;
+        }
+        
+        .api-url {
+            background: #f5f5f5;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            color: #333;
+            margin: 15px 0;
+            overflow-x: auto;
+        }
+        
+        .status-box {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 25px;
+            border-radius: 16px;
+            color: white;
+            backdrop-filter: blur(10px);
+            animation: slideUp 0.6s ease-out 0.8s both;
+        }
+        
+        .status-box h3 {
+            font-size: 18px;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+        
+        .status-box p {
+            font-size: 14px;
+            line-height: 1.6;
+            opacity: 0.95;
+        }
+        
+        .status-box a {
+            color: white;
+            text-decoration: underline;
+            transition: opacity 0.2s;
+        }
+        
+        .status-box a:hover {
+            opacity: 0.8;
+        }
+        
+        .footer {
+            text-align: center;
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 13px;
+            margin-top: 40px;
+            animation: fadeIn 0.6s ease-in 0.9s both;
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+        
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 36px;
+            }
+            
+            .header .subtitle {
+                font-size: 16px;
+            }
+            
+            .apps-grid {
+                grid-template-columns: 1fr;
+                gap: 16px;
+            }
+            
+            .app-card {
+                padding: 25px;
+            }
+        }
+        
+        .highlight {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo">🎯</div>
+            <h1>NileLink Enterprise Platform</h1>
+            <p class="subtitle">Professional POS, Delivery & Merchant Management System</p>
+            <span class="badge">✨ Early Access Testing</span>
+        </div>
+        
+        <div class="apps-grid">
+            <a href="https://pos.nilelink.app" class="app-card">
+                <div class="app-icon">🛍️</div>
+                <h3>POS System</h3>
+                <p>Modern point of sale system for retail operations. Manage transactions, inventory, and sales in real-time.</p>
+                <button style="border: none; cursor: pointer; background: none; padding: 0; margin-top: auto;">
+                    <span>Open POS →</span>
+                </button>
+            </a>
+            
+            <a href="https://customer.nilelink.app" class="app-card">
+                <div class="app-icon">👥</div>
+                <h3>Customer Portal</h3>
+                <p>Customer management and profile system. Track customer data, preferences, and transaction history.</p>
+                <button style="border: none; cursor: pointer; background: none; padding: 0; margin-top: auto;">
+                    <span>Open Portal →</span>
+                </button>
+            </a>
+            
+            <a href="https://delivery.nilelink.app" class="app-card">
+                <div class="app-icon">🚚</div>
+                <h3>Delivery Management</h3>
+                <p>Order delivery tracking and route optimization. Manage drivers, deliveries, and customer communication.</p>
+                <button style="border: none; cursor: pointer; background: none; padding: 0; margin-top: auto;">
+                    <span>Open Delivery →</span>
+                </button>
+            </a>
+            
+            <a href="https://inventory.nilelink.app" class="app-card">
+                <div class="app-icon">📦</div>
+                <h3>Inventory System</h3>
+                <p>Stock management and warehouse operations. Track inventory, manage suppliers, and optimize stock levels.</p>
+                <button style="border: none; cursor: pointer; background: none; padding: 0; margin-top: auto;">
+                    <span>Open Inventory →</span>
+                </button>
+            </a>
+            
+            <a href="https://owner.nilelink.app" class="app-card">
+                <div class="app-icon">👔</div>
+                <h3>Owner Dashboard</h3>
+                <p>Business owner super app. Real-time analytics, performance metrics, and business insights.</p>
+                <button style="border: none; cursor: pointer; background: none; padding: 0; margin-top: auto;">
+                    <span>Open Dashboard →</span>
+                </button>
+            </a>
+            
+            <a href="https://supplier.nilelink.app" class="app-card">
+                <div class="app-icon">🤝</div>
+                <h3>Supplier Portal</h3>
+                <p>Supplier and procurement management. Manage orders, pricing, and supplier relationships.</p>
+                <button style="border: none; cursor: pointer; background: none; padding: 0; margin-top: auto;">
+                    <span>Open Supplier →</span>
+                </button>
+            </a>
+        </div>
+        
+        <div class="api-section">
+            <h2>🔌 API Endpoint</h2>
+            <p>Access the NileLink API for integration and development:</p>
+            <div class="api-url">https://api.nilelink.app</div>
+            <p><strong>Available endpoints:</strong> /health, /api/*, and more</p>
+            <p style="font-size: 12px; color: #999; margin-top: 15px;">📚 API Documentation will be available soon</p>
+        </div>
+        
+        <div class="status-box">
+            <h3>ℹ️ About This Deployment</h3>
+            <p>
+                This is an <span class="highlight">early access testing environment</span> deployed on GitHub Codespaces. 
+                All data is temporary and will be reset regularly. Thank you for testing NileLink!<br><br>
+                <strong>Status:</strong> Active &amp; Testing<br>
+                <strong>Last Updated:</strong> December 20, 2025<br>
+                <strong>Environment:</strong> Codespaces + Cloudflare
+            </p>
+        </div>
+        
+        <div class="footer">
+            <p>🚀 NileLink - Powering Modern Retail &amp; Delivery<br>
+            © 2025 NileLink. All rights reserved.</p>
+        </div>
+    </div>
+</body>
+</html>
