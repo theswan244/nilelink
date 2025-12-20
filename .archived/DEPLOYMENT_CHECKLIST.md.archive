@@ -1,0 +1,552 @@
+# NileLink Production Deployment Checklist
+
+Complete this checklist step-by-step to deploy your NileLink platform with nilelink.app domain.
+
+---
+
+## ✅ Pre-Deployment (Day 1)
+
+### Infrastructure & Server
+- [ ] **Provisioned Server**
+  - [ ] Ubuntu 22.04 LTS OS
+  - [ ] Minimum 2GB RAM, 20GB storage
+  - [ ] Public IP address obtained
+  - [ ] SSH key generated for access
+
+- [ ] **Security Groups/Firewall**
+  - [ ] Port 80 (HTTP) open
+  - [ ] Port 443 (HTTPS) open
+  - [ ] Port 22 (SSH) open to your IP
+  - [ ] Other ports closed
+
+### Cloudflare Setup
+- [ ] **Domain Configuration**
+  - [ ] Domain nilelink.app registered
+  - [ ] Nameservers point to Cloudflare
+  - [ ] Account created on Cloudflare dashboard
+
+- [ ] **DNS Records Created**
+  - [ ] A record: nilelink.app → [SERVER_IP]
+  - [ ] A record: api.nilelink.app → [SERVER_IP]
+  - [ ] A record: customer.nilelink.app → [SERVER_IP]
+  - [ ] A record: delivery.nilelink.app → [SERVER_IP]
+  - [ ] A record: inventory.nilelink.app → [SERVER_IP]
+  - [ ] A record: owner.nilelink.app → [SERVER_IP]
+  - [ ] A record: pos.nilelink.app → [SERVER_IP]
+  - [ ] A record: supplier.nilelink.app → [SERVER_IP]
+
+- [ ] **DNS Verification**
+  - [ ] DNS propagation verified (wait 5-30 min)
+  - [ ] `nslookup nilelink.app` shows correct IP
+  - [ ] All subdomains resolve correctly
+
+### Cloudflare Settings
+- [ ] **SSL/TLS Configuration**
+  - [ ] SSL/TLS mode: Full (or Flexible for testing)
+  - [ ] Auto HTTPS Rewrites: ON
+  - [ ] Always Use HTTPS: ON
+
+- [ ] **Performance Settings**
+  - [ ] Caching Level: Standard
+  - [ ] Browser Cache: 30 minutes
+  - [ ] Minify: CSS, JavaScript, HTML enabled
+
+---
+
+## ✅ Server Setup (Day 2)
+
+### System Installation
+- [ ] **SSH into Server**
+  ```bash
+  ssh -i your_key.pem ubuntu@[SERVER_IP]
+  ```
+
+- [ ] **Update System**
+  ```bash
+  sudo apt update && sudo apt upgrade -y
+  ```
+
+- [ ] **Install Docker**
+  ```bash
+  curl -fsSL https://get.docker.com -o get-docker.sh
+  sudo sh get-docker.sh
+  sudo usermod -aG docker ubuntu
+  ```
+
+- [ ] **Install Docker Compose**
+  ```bash
+  sudo curl -L "https://github.com/docker/compose/releases/latest/download/docker-compose-$(uname -s)-$(uname -m)" -o /usr/local/bin/docker-compose
+  sudo chmod +x /usr/local/bin/docker-compose
+  ```
+
+- [ ] **Install Nginx**
+  ```bash
+  sudo apt install -y nginx
+  ```
+
+- [ ] **Install Certbot**
+  ```bash
+  sudo apt install -y certbot python3-certbot-nginx
+  ```
+
+### Verify Installations
+- [ ] `docker --version` outputs version
+- [ ] `docker-compose --version` outputs version
+- [ ] `nginx -v` outputs version
+- [ ] `certbot --version` outputs version
+
+---
+
+## ✅ Application Deployment (Day 3)
+
+### Project Setup
+- [ ] **Clone Repository**
+  ```bash
+  cd ~
+  git clone https://github.com/theswan244/nilelink.git
+  cd nilelink
+  ```
+
+- [ ] **Create .env.production**
+  ```bash
+  cp .env.example .env.production
+  nano .env.production
+  ```
+  - [ ] Set `DB_PASSWORD` (strong password)
+  - [ ] Set `REDIS_PASSWORD` (strong password)
+  - [ ] Set `JWT_SECRET` (random 32+ chars)
+  - [ ] Set `ENCRYPTION_KEY` (random 32+ chars)
+  - [ ] Set `NEXT_PUBLIC_API_URL=https://api.nilelink.app`
+
+- [ ] **Install Dependencies**
+  ```bash
+  npm install -g pnpm
+  pnpm install
+  ```
+
+### Nginx Configuration
+- [ ] **Create Nginx Config File**
+  - [ ] Reference: `DOMAIN_SETUP_GUIDE.md` Step 6.1
+  - [ ] Create: `/etc/nginx/sites-available/nilelink.app`
+  - [ ] File contains all 8 server blocks (main + 7 subdomains)
+
+- [ ] **Enable Nginx Sites**
+  ```bash
+  sudo ln -s /etc/nginx/sites-available/nilelink.app /etc/nginx/sites-enabled/
+  sudo nginx -t
+  sudo systemctl restart nginx
+  ```
+
+- [ ] **Verify Nginx Running**
+  ```bash
+  sudo systemctl status nginx
+  ```
+
+### SSL/TLS Certificates
+- [ ] **Install SSL Certificates**
+  ```bash
+  sudo certbot --nginx \
+    -d nilelink.app \
+    -d www.nilelink.app \
+    -d api.nilelink.app \
+    -d customer.nilelink.app \
+    -d delivery.nilelink.app \
+    -d inventory.nilelink.app \
+    -d owner.nilelink.app \
+    -d pos.nilelink.app \
+    -d supplier.nilelink.app
+  ```
+
+- [ ] **Follow Certbot Prompts**
+  - [ ] Enter email address
+  - [ ] Accept Let's Encrypt terms
+  - [ ] Choose "Redirect" for HTTPS
+
+- [ ] **Verify SSL Installation**
+  ```bash
+  sudo certbot certificates
+  ```
+  - [ ] All domains should be listed
+  - [ ] Valid until date should be ~90 days from now
+
+---
+
+## ✅ Docker Setup (Day 4)
+
+### Build Images
+- [ ] **Create docker-compose.prod-domain.yml**
+  - [ ] Reference: `DOMAIN_SETUP_GUIDE.md` Step 8
+  - [ ] All services configured with correct ports
+  - [ ] All environment variables set
+
+- [ ] **Build Docker Images**
+  ```bash
+  export $(cat .env.production | xargs)
+  docker-compose -f docker-compose.prod-domain.yml build
+  ```
+  - [ ] Build completes without errors
+  - [ ] All 8 images built successfully
+
+### Start Services
+- [ ] **Start All Services**
+  ```bash
+  docker-compose -f docker-compose.prod-domain.yml up -d
+  ```
+
+- [ ] **Verify Services Running**
+  ```bash
+  docker-compose -f docker-compose.prod-domain.yml ps
+  ```
+  - [ ] All 8 services show "Up"
+  - [ ] No services showing "Exited"
+
+- [ ] **Check Service Health**
+  ```bash
+  docker-compose -f docker-compose.prod-domain.yml logs
+  ```
+  - [ ] No critical errors in logs
+  - [ ] Services successfully connecting
+
+### Database Setup
+- [ ] **Wait for PostgreSQL to be Ready**
+  - [ ] Give ~30 seconds for database to initialize
+  - [ ] Check: `docker logs [postgres-container]`
+
+- [ ] **Seed Database (Optional)**
+  ```bash
+  bash scripts/seed-db.sh
+  ```
+  - [ ] Test data loaded successfully
+  - [ ] 5 users, 8 products, 4 orders created
+
+---
+
+## ✅ Testing & Verification (Day 5)
+
+### DNS & Network Testing
+- [ ] **DNS Resolution**
+  ```bash
+  nslookup nilelink.app
+  nslookup api.nilelink.app
+  # etc for all subdomains
+  ```
+  - [ ] All return your server IP
+
+- [ ] **Port Testing**
+  ```bash
+  curl -I http://nilelink.app
+  curl -I http://api.nilelink.app
+  ```
+  - [ ] Returns 200 status (or 301 for redirect)
+
+### HTTPS Testing
+- [ ] **SSL Certificate Validation**
+  ```bash
+  curl -I https://nilelink.app
+  curl -I https://api.nilelink.app
+  ```
+  - [ ] All return 200 status
+  - [ ] No certificate warnings
+
+- [ ] **SSL Grade Check**
+  - [ ] Visit https://www.ssllabs.com/ssltest/
+  - [ ] Test: nilelink.app
+  - [ ] Grade should be A or higher
+
+### Browser Testing
+- [ ] **Access Main Domain**
+  - [ ] Open https://nilelink.app in browser
+  - [ ] Page loads successfully
+  - [ ] Green lock icon shows 🔒
+
+- [ ] **Access API**
+  - [ ] Open https://api.nilelink.app/health
+  - [ ] Returns JSON response
+  - [ ] Status shows "ok"
+
+- [ ] **Access Each App**
+  - [ ] https://customer.nilelink.app loads
+  - [ ] https://delivery.nilelink.app loads
+  - [ ] https://inventory.nilelink.app loads
+  - [ ] https://owner.nilelink.app loads
+  - [ ] https://pos.nilelink.app loads
+  - [ ] https://supplier.nilelink.app loads
+
+### Functional Testing
+- [ ] **User Registration**
+  - [ ] Can create new user account
+  - [ ] Email verification works (if enabled)
+
+- [ ] **Login**
+  - [ ] Can log in with credentials
+  - [ ] JWT token generated
+  - [ ] Session persists
+
+- [ ] **API Endpoints**
+  - [ ] GET /api/v1/products returns data
+  - [ ] POST /api/v1/orders creates order
+  - [ ] Database queries work correctly
+
+- [ ] **Event Bus**
+  - [ ] Events publish to Redis
+  - [ ] Services receive events
+  - [ ] Order flow triggers delivery assignment
+
+---
+
+## ✅ Security & Hardening (Day 6)
+
+### System Security
+- [ ] **Firewall Configuration**
+  - [ ] Only ports 22, 80, 443 open
+  - [ ] All other ports closed
+  - [ ] SSH restricted to known IPs (optional)
+
+- [ ] **SSH Hardening**
+  ```bash
+  sudo nano /etc/ssh/sshd_config
+  # Set: PasswordAuthentication no
+  # Set: PermitRootLogin no
+  sudo systemctl restart ssh
+  ```
+
+- [ ] **Fail2Ban Installation** (Optional)
+  ```bash
+  sudo apt install -y fail2ban
+  sudo systemctl enable fail2ban
+  ```
+
+### Application Security
+- [ ] **Secrets Management**
+  - [ ] No secrets in git commits
+  - [ ] All secrets in .env.production
+  - [ ] .env.production added to .gitignore
+
+- [ ] **Database Security**
+  - [ ] Database password is strong (16+ chars)
+  - [ ] Database not accessible from internet
+  - [ ] Backups enabled
+
+- [ ] **CORS Configuration**
+  - [ ] API CORS restricted to nilelink.app subdomains
+  - [ ] No wildcard (*) CORS allowed
+
+### Monitoring & Alerting
+- [ ] **Enable Service Monitoring**
+  - [ ] Set up Prometheus (optional)
+  - [ ] Configure Grafana dashboards (optional)
+  - [ ] Set up alerting rules
+
+- [ ] **Log Monitoring**
+  - [ ] Check Docker logs regularly
+  - [ ] Monitor Nginx error logs
+  - [ ] Set up centralized logging (optional)
+
+---
+
+## ✅ Backup & Recovery (Day 7)
+
+### Database Backups
+- [ ] **Create Backup Script**
+  ```bash
+  # Create backups directory
+  mkdir -p ~/backups
+  
+  # Create backup script
+  cat > ~/backups/backup.sh << 'EOF'
+  #!/bin/bash
+  BACKUP_DIR=~/backups/db_backups
+  mkdir -p $BACKUP_DIR
+  docker exec postgres pg_dump -U postgres nilelink > $BACKUP_DIR/nilelink_$(date +%Y%m%d_%H%M%S).sql
+  # Keep only last 30 days
+  find $BACKUP_DIR -name "*.sql" -mtime +30 -delete
+  EOF
+  chmod +x ~/backups/backup.sh
+  ```
+
+- [ ] **Schedule Automated Backups**
+  ```bash
+  crontab -e
+  # Add: 0 2 * * * ~/backups/backup.sh
+  # (2 AM daily)
+  ```
+
+### Disaster Recovery Plan
+- [ ] **Document Recovery Process**
+  - [ ] How to restore database from backup
+  - [ ] How to restore Docker volumes
+  - [ ] How to redeploy services
+
+- [ ] **Test Recovery** (in staging first)
+  - [ ] Can restore from backup
+  - [ ] Services come up correctly
+  - [ ] Data integrity verified
+
+---
+
+## ✅ Performance & Optimization (Day 8)
+
+### Performance Tuning
+- [ ] **Nginx Caching**
+  - [ ] Static files cached by browser (30 days)
+  - [ ] API responses cached appropriately
+  - [ ] Cache headers configured
+
+- [ ] **Database Optimization**
+  - [ ] Indexes created on frequently queried columns
+  - [ ] Query performance monitored
+  - [ ] Slow query logs enabled
+
+- [ ] **Redis Optimization**
+  - [ ] Memory limits configured
+  - [ ] Eviction policy set
+  - [ ] Persistence enabled
+
+### Load Testing (Optional)
+- [ ] **Test With Load**
+  ```bash
+  # Using Apache Bench
+  ab -n 1000 -c 10 https://nilelink.app/
+  ```
+  - [ ] No server errors under load
+  - [ ] Response times acceptable
+  - [ ] No memory leaks
+
+---
+
+## ✅ Monitoring & Maintenance
+
+### Daily Checks
+- [ ] **Service Health**
+  ```bash
+  docker-compose -f docker-compose.prod-domain.yml ps
+  ```
+
+- [ ] **Recent Logs**
+  ```bash
+  docker-compose -f docker-compose.prod-domain.yml logs --tail=100
+  ```
+
+- [ ] **Disk Space**
+  ```bash
+  df -h
+  ```
+
+### Weekly Checks
+- [ ] **Database Size**
+  ```bash
+  docker exec postgres du -h /var/lib/postgresql/data
+  ```
+
+- [ ] **Certificate Expiry**
+  ```bash
+  sudo certbot certificates
+  ```
+
+- [ ] **Update Check**
+  ```bash
+  sudo apt update
+  ```
+
+### Monthly Tasks
+- [ ] **Security Updates**
+  ```bash
+  sudo apt upgrade
+  docker-compose pull
+  docker-compose up -d
+  ```
+
+- [ ] **Backup Verification**
+  - [ ] Test restore from latest backup
+  - [ ] Verify data integrity
+
+- [ ] **Performance Review**
+  - [ ] Check Prometheus metrics
+  - [ ] Review slow query logs
+  - [ ] Optimize if needed
+
+---
+
+## ✅ Post-Deployment Documentation
+
+### Create Documentation
+- [ ] **Deployment Record**
+  - [ ] Server IP address
+  - [ ] Domain configuration details
+  - [ ] Admin credentials (in secure location)
+  - [ ] Important API keys
+
+- [ ] **Runbook**
+  - [ ] How to start/stop services
+  - [ ] How to check logs
+  - [ ] How to restart services
+  - [ ] Common troubleshooting steps
+
+- [ ] **Disaster Recovery Plan**
+  - [ ] Backup location and frequency
+  - [ ] Recovery steps
+  - [ ] Contact information
+
+### Team Handoff
+- [ ] **Documentation Shared**
+  - [ ] All guides shared with team
+  - [ ] Access credentials securely shared
+  - [ ] Support escalation path defined
+
+- [ ] **Training Completed**
+  - [ ] Team trained on operations
+  - [ ] Deployment process documented
+  - [ ] Troubleshooting procedures known
+
+---
+
+## 🎉 Final Verification
+
+When all items are checked:
+
+- [ ] **All apps accessible via HTTPS**
+- [ ] **All domains resolve correctly**
+- [ ] **SSL certificates valid**
+- [ ] **Services running and healthy**
+- [ ] **Database backed up**
+- [ ] **Monitoring active**
+- [ ] **Documentation complete**
+- [ ] **Team trained**
+
+---
+
+## 📞 Support & Resources
+
+If you encounter issues:
+
+1. **Check Logs First**
+   ```bash
+   docker-compose -f docker-compose.prod-domain.yml logs [service-name]
+   ```
+
+2. **Verify DNS**
+   ```bash
+   nslookup nilelink.app
+   curl -I https://nilelink.app
+   ```
+
+3. **Test Connectivity**
+   ```bash
+   curl http://localhost:4000/health
+   curl http://localhost:3001
+   ```
+
+4. **Reference Documentation**
+   - DOMAIN_SETUP_GUIDE.md
+   - DEVELOPMENT.md
+   - docs/api-guide.md
+
+---
+
+**Deployment Date:** _______________  
+**Deployed By:** _______________  
+**Approval:** _______________
+
+---
+
+✅ **Platform Live at nilelink.app** 🚀

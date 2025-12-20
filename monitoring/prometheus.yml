@@ -1,0 +1,90 @@
+# Prometheus Configuration
+# Scrapes metrics from services on the Docker network
+
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+  external_labels:
+    monitor: 'nilelink-dev'
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: []
+
+rule_files:
+  - '/etc/prometheus/rules/*.yml'
+
+scrape_configs:
+  # Prometheus itself
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+
+  # API Gateway metrics
+  - job_name: 'api-gateway'
+    static_configs:
+      - targets: ['api-gateway:9091']
+    metrics_path: '/metrics'
+    scrape_interval: 10s
+
+  # Order Service metrics
+  - job_name: 'order-service'
+    static_configs:
+      - targets: ['order-service:9091']
+    metrics_path: '/metrics'
+    scrape_interval: 10s
+
+  # Inventory Service metrics
+  - job_name: 'inventory-service'
+    static_configs:
+      - targets: ['inventory-service:9091']
+    metrics_path: '/metrics'
+    scrape_interval: 10s
+
+  # Payment Service metrics
+  - job_name: 'payment-service'
+    static_configs:
+      - targets: ['payment-service:9091']
+    metrics_path: '/metrics'
+    scrape_interval: 10s
+
+  # Delivery Service metrics
+  - job_name: 'delivery-service'
+    static_configs:
+      - targets: ['delivery-service:9091']
+    metrics_path: '/metrics'
+    scrape_interval: 10s
+
+  # Identity Service metrics
+  - job_name: 'identity-service'
+    static_configs:
+      - targets: ['identity-service:9091']
+    metrics_path: '/metrics'
+    scrape_interval: 10s
+
+  # AI Engine metrics
+  - job_name: 'ai-engine'
+    static_configs:
+      - targets: ['ai-engine:9091']
+    metrics_path: '/metrics'
+    scrape_interval: 10s
+
+  # Event Bus metrics
+  - job_name: 'event-bus'
+    static_configs:
+      - targets: ['event-bus:9091']
+    metrics_path: '/metrics'
+    scrape_interval: 10s
+
+  # Redis metrics (via redis-exporter if available)
+  - job_name: 'redis'
+    static_configs:
+      - targets: ['redis-exporter:9121']
+    scrape_interval: 10s
+
+  # PostgreSQL metrics (via postgres-exporter if available)
+  - job_name: 'postgres'
+    static_configs:
+      - targets: ['postgres-exporter:9187']
+    scrape_interval: 10s

@@ -1,0 +1,76 @@
+#!/bin/bash
+set -e
+
+# NileLink Development Setup Script
+# Initializes development environment and installs dependencies
+
+echo "🚀 Setting up NileLink development environment..."
+
+# Check prerequisites
+echo "📋 Checking prerequisites..."
+command -v node >/dev/null 2>&1 || { echo "❌ Node.js is required"; exit 1; }
+command -v docker >/dev/null 2>&1 || { echo "❌ Docker is required"; exit 1; }
+command -v pnpm >/dev/null 2>&1 || { echo "❌ pnpm is required"; exit 1; }
+
+echo "✅ Prerequisites satisfied"
+
+# Install dependencies
+echo ""
+echo "📦 Installing dependencies..."
+pnpm install
+
+# Setup git hooks
+echo ""
+echo "🔧 Setting up git hooks..."
+if command -v husky >/dev/null 2>&1; then
+  pnpm husky install
+  echo "✅ Git hooks installed"
+else
+  echo "⚠️  Husky not installed (optional)"
+fi
+
+# Copy environment template
+echo ""
+echo "⚙️  Setting up environment files..."
+if [ ! -f .env.local ]; then
+  cp .env.example .env.local
+  echo "✅ Created .env.local from .env.example"
+  echo "⚠️  Update .env.local with your settings"
+else
+  echo "✅ .env.local already exists"
+fi
+
+# Build Docker images
+echo ""
+echo "🐳 Building Docker images..."
+docker compose build
+
+# Prepare database
+echo ""
+echo "🗄️  Initializing database..."
+docker compose -f docker-compose.dev.yml --profile infra up -d postgres redis
+sleep 5
+
+# Run migrations (if migrations exist)
+if [ -f infrastructure/db/migrations/*.sql ]; then
+  echo "📝 Running migrations..."
+  docker exec nilelink-postgres-dev psql -U nilelink -d nilelink -f /docker-entrypoint-initdb.d/init.sql 2>/dev/null || true
+fi
+
+echo ""
+echo "==================================="
+echo "✅ Development environment ready!"
+echo "==================================="
+echo ""
+echo "Next steps:"
+echo "  1. Start services: npm run dev:services"
+echo "  2. Test endpoints: npm run test:e2e"
+echo "  3. View monitoring: http://localhost:3000"
+echo ""
+echo "Useful commands:"
+echo "  npm run dev         - Start all services"
+echo "  npm run dev:build   - Rebuild Docker images"
+echo "  npm run lint        - Run ESLint"
+echo "  npm run format      - Format code with Prettier"
+echo "  npm run test        - Run tests"
+echo ""

@@ -1,30 +1,63 @@
-# NileLink Quick Reference - Running Everything
+# NileLink Quick Start Guide
 
-## 🚀 One-Command Startup (Codespaces)
+## 🚀 Development Mode (Local)
+
+### One-Command Startup
 
 ```bash
 # Terminal 1: Infrastructure + Services
 docker-compose -f docker-compose.dev.yml --profile infra --profile services up
 
-# Terminal 2: POS App
-pnpm dev:pos
-
-# Terminal 3: Customer App  
-pnpm dev:customer
-
-# Terminal 4: Delivery App
-pnpm dev:delivery
+# Terminal 2: All Apps (auto-reload)
+pnpm dev
 ```
 
 **Access Points:**
-- API Gateway: `http://localhost:4000`
-- POS: `http://localhost:3000`
-- Customer: `http://localhost:3001`
-- Delivery: `http://localhost:3002`
+- **API Gateway**: http://localhost:4000
+- **Landing**: http://localhost:3000
+- **POS**: http://localhost:3001
+- **Customer**: http://localhost:3002
+- **Delivery**: http://localhost:3003
+- **Inventory**: http://localhost:3004
+- **Owner**: http://localhost:3005
+- **Supplier**: http://localhost:3006
 
 ---
 
-## 📋 Docker Commands Cheat Sheet
+## 🌐 Production Mode (Domain-Based)
+
+### Deploy to nilelink.app
+
+**Complete guide:** [PRODUCTION_SETUP.md](./PRODUCTION_SETUP.md)
+
+**Quick deploy:**
+```bash
+# Setup
+cp .env.production.example .env.production
+# Edit .env.production with your secrets
+
+# Deploy
+docker-compose -f docker-compose.prod.yml build
+docker-compose -f docker-compose.prod.yml up -d
+
+# Verify
+curl -I https://nilelink.app
+curl -I https://api.nilelink.app/health
+```
+
+**Access Points:**
+- **Main**: https://nilelink.app
+- **API**: https://api.nilelink.app
+- **POS**: https://pos.nilelink.app
+- **Customer**: https://customer.nilelink.app
+- **Delivery**: https://delivery.nilelink.app
+- **Inventory**: https://inventory.nilelink.app
+- **Owner**: https://owner.nilelink.app
+- **Supplier**: https://supplier.nilelink.app
+
+---
+
+## 📋 Docker Commands Cheat Sheet (Dev)
 
 ```bash
 # Start infrastructure only

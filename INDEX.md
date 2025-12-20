@@ -1,343 +1,552 @@
-# 📚 NileLink Documentation Index
+# 🎯 NileLink - Documentation Index
 
-**Created:** December 17, 2025  
-**All Audit Reports & Guides**
-
----
-
-## 🚨 START HERE (5 minutes)
-
-### 1. **[SETUP_SUMMARY.md](SETUP_SUMMARY.md)** - Overview
-**What:** Complete status of your project  
-**Why:** Understand what's done, what's missing  
-**Time:** 5 min read
-
-- Current status: 65% production-ready
-- File organization
-- Quick start paths (4 hours, 1 week, or 4 weeks)
-- Key risks identified
+**Welcome to NileLink Platform** - Enterprise-grade ecosystem running on GitHub Codespaces (zero cost, early access).
 
 ---
 
-## ⚡ IMMEDIATE ACTION (Today - 2-4 hours)
+## ⚡ Start Here (Choose Your Path)
 
-### 2. **[IMMEDIATE_ACTIONS.md](IMMEDIATE_ACTIONS.md)** ← DO THIS TODAY
-**What:** Step-by-step tasks to complete RIGHT NOW  
-**Why:** Get Docker builds working today  
-**Time:** 2-4 hours
+### 🎉 I Want to Try It RIGHT NOW (15 minutes)
+→ **[EARLY_ACCESS_QUICK_START.md](./EARLY_ACCESS_QUICK_START.md)**
 
-**Contains:**
-- Task 1: Verify Docker setup (15 min)
-- Task 2: Build infrastructure (30 min)
-- Task 3: Build & test API Gateway (30 min)
-- Task 4: Document findings (30 min)
-- Common issues & fixes
-- Success criteria
+- Zero cost setup on GitHub Codespaces
+- Public demo via Cloudflare subdomains
+- All services running in containers
+- No credit card needed
+
+**Next**: [CLOUDFLARE_REDIRECTS.md](./CLOUDFLARE_REDIRECTS.md) (how to set up domain redirects)
 
 ---
 
-## ✅ TRACKING & PROGRESS (This week - 5 hours)
+### 🏛️ I Want to Understand the Architecture
+→ **[ARCHITECTURE_FUTURE.md](./ARCHITECTURE_FUTURE.md)** (NEW!)
 
-### 3. **[CRITICAL_FIXES_CHECKLIST.md](CRITICAL_FIXES_CHECKLIST.md)** ← TRACK PROGRESS
-**What:** Everything you need to fix before production  
-**Why:** 6-phase approach with time estimates  
-**Time:** 5-6 hours total
+- Current Codespaces architecture
+- Future VPS architecture
+- Migration path for production
+- Cost comparison
 
-**Phases:**
-- Phase 1: Configuration (30 min)
-- Phase 2: Docker fixes (1 hour)
-- Phase 3: Build & test (2 hours)
-- Phase 4: Database verification (30 min)
-- Phase 5: Security checks (30 min)
-- Phase 6: Documentation (30 min)
-
-**Use this to:** Track exactly what you're doing and mark off as complete
+**Next**: [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) (deep technical dive)
 
 ---
 
-## 📊 FULL ANALYSIS (Comprehensive - 30 min read)
+### 👨‍💻 I'm a Developer - Local Setup
+→ **[DEVELOPMENT.md](./DEVELOPMENT.md)**
 
-### 4. **[PRODUCTION_AUDIT_REPORT.md](PRODUCTION_AUDIT_REPORT.md)** ← DEEP DIVE
-**What:** Complete audit of your entire project  
-**Why:** Understand every detail  
-**Time:** 30 min read
+- Local development environment
+- Running services locally
+- Testing and debugging
+- Code structure walkthrough
 
-**Contains:**
-- Executive summary
-- Critical issues (5 items blocking production)
-- Major gaps (15 items to address)
-- What's working (90%)
-- Production readiness checklist
-- 4-week implementation roadmap
-- File status summary
-- Recommendations
-
-**Use this to:** Get context on everything
-
----
-
-## 🚀 DEPLOYMENT (Production setup)
-
-### 5. **[PRODUCTION_DEPLOYMENT_GUIDE.md](PRODUCTION_DEPLOYMENT_GUIDE.md)** ← HOW TO DEPLOY
-**What:** Complete guide to deploy to production  
-**Why:** When you're ready to ship  
-**Time:** Reference guide (use when deploying)
-
-**Contains:**
-- 60-minute quick deploy
-- Deployment checklist
-- Architecture diagram
-- Security hardening
-- Monitoring setup
-- Scaling strategy
-- Troubleshooting
-- Incident response
-- Performance tuning
-
-**Use this to:** Deploy safely to production
-
----
-
-## 🔧 CONFIGURATION
-
-### 6. **[.env](.env)** ← CONFIGURATION FILE
-**What:** Production environment variables  
-**Status:** ✅ Created  
-**Action:** MUST EDIT all `ChangeMe_` values
-
-**Contains:**
-- Database config
-- Redis config
-- JWT secrets
-- Service ports
-- Payment processors
-- Web3 settings
-- CORS config
-- Email settings
-- 40+ total variables
-
-**Edit with:**
+**Quick Start:**
 ```bash
-code .env
-# Update all ChangeMe_ values with production data
+pnpm install
+docker-compose -f docker-compose.dev.yml --profile infra up -d
+pnpm dev
 ```
 
 ---
 
-## 📋 EXISTING DOCUMENTATION
+### 🚀 I'm Ready for Production (Future)
+→ **[.archived/PRODUCTION_SETUP.md.archive](./.archived/PRODUCTION_SETUP.md.archive)** (Restore when ready)
 
-### Already Created by Previous Work
+When you're ready to migrate from Codespaces to a VPS:
+1. Restore: `cp .archived/PRODUCTION_SETUP.md.archive PRODUCTION_SETUP.md`
+2. Follow the baby-steps guide
+3. Deploy using `docker-compose.prod.yml`
 
-#### Architecture & Design
-- **docs/ARCHITECTURE.md** - System design
-- **docs/SETUP.md** - Development setup
-- **docs/ECOSYSTEM_OVERVIEW.md** - Complete overview
-- **docs/WEB3.md** - Web3 integration
-
-#### Status & Progress
-- **README.md** - Main project readme
-- **PROJECT_STRUCTURE.md** - Folder layout
-- **PRODUCTION_READY_FINAL.md** - Previous status
-
-#### Docker & Infrastructure
-- **DOCKER_SETUP_GUIDE.md** - Docker development
-- **DOCKER_GUIDE.md** - Docker troubleshooting
-- **.dockerignore** - Docker exclusions
-- **docker-compose.yml** - Production
-- **docker-compose.dev.yml** - Development
-- **docker-compose.prod.yml** - Production overrides
-
-#### Database
-- **infrastructure/db/init.sql** - Database setup
-- **infrastructure/db/schema.sql** - Database schema (636 lines)
+**Currently**: Using early-access Codespaces deployment
 
 ---
 
-## 🎯 Quick Navigation by Need
+## 📚 Full Documentation Map
 
-### "I want to get Docker working TODAY"
-→ [IMMEDIATE_ACTIONS.md](IMMEDIATE_ACTIONS.md)
+### Getting Started
+| Document | Purpose | Duration |
+|----------|---------|----------|
+| [START_HERE.md](./START_HERE.md) | Quick orientation | 2 min |
+| [EARLY_ACCESS_QUICK_START.md](./EARLY_ACCESS_QUICK_START.md) | Codespaces setup | 15 min |
+| [CODESPACES_DEPLOYMENT.md](./CODESPACES_DEPLOYMENT.md) | Detailed Codespaces guide | 20 min |
+| [CLOUDFLARE_REDIRECTS.md](./CLOUDFLARE_REDIRECTS.md) | Domain setup | 5 min |
 
-### "I need to know what's broken"
-→ [PRODUCTION_AUDIT_REPORT.md](PRODUCTION_AUDIT_REPORT.md) (Critical Issues section)
+### Understanding the System
+| Document | Purpose | Duration |
+|----------|---------|----------|
+| [README.md](./README.md) | Project overview | 5 min |
+| [ARCHITECTURE_FUTURE.md](./ARCHITECTURE_FUTURE.md) | Both architectures | 15 min |
+| [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) | Technical deep-dive | 30 min |
+| [docs/ECOSYSTEM_OVERVIEW.md](./docs/ECOSYSTEM_OVERVIEW.md) | Features overview | 10 min |
 
-### "I need to track my progress"
-→ [CRITICAL_FIXES_CHECKLIST.md](CRITICAL_FIXES_CHECKLIST.md)
+### Development
+| Document | Purpose | Duration |
+|----------|---------|----------|
+| [DEVELOPMENT.md](./DEVELOPMENT.md) | Local setup | 10 min |
+| [docs/ENVIRONMENT_SETUP.md](./docs/ENVIRONMENT_SETUP.md) | Configuration guide | 10 min |
+| [docs/api-guide.md](./docs/api-guide.md) | API reference | 15 min |
+| [docs/event-schemas.md](./docs/event-schemas.md) | Event definitions | 10 min |
 
-### "I need to deploy to production"
-→ [PRODUCTION_DEPLOYMENT_GUIDE.md](PRODUCTION_DEPLOYMENT_GUIDE.md)
+### Deployment (Future)
+| Document | Purpose | Status |
+|----------|---------|--------|
+| [.archived/PRODUCTION_SETUP.md.archive](./.archived/PRODUCTION_SETUP.md.archive) | VPS setup guide | Archived (restore when ready) |
+| [.archived/DEPLOYMENT_CHECKLIST.md.archive](./.archived/DEPLOYMENT_CHECKLIST.md.archive) | Deployment steps | Archived (restore when ready) |
+| [docker-compose.prod.yml](./docker-compose.prod.yml) | Production compose | FUTURE_USE |
 
-### "I need to understand the whole project"
-→ [SETUP_SUMMARY.md](SETUP_SUMMARY.md)
-
-### "I need to understand the architecture"
-→ docs/ARCHITECTURE.md
-
-### "I have a deployment issue"
-→ [PRODUCTION_DEPLOYMENT_GUIDE.md](PRODUCTION_DEPLOYMENT_GUIDE.md) (Troubleshooting section)
-
-### "I need to set up monitoring"
-→ [PRODUCTION_DEPLOYMENT_GUIDE.md](PRODUCTION_DEPLOYMENT_GUIDE.md) (Monitoring section)
-
-### "I need to scale the system"
-→ [PRODUCTION_DEPLOYMENT_GUIDE.md](PRODUCTION_DEPLOYMENT_GUIDE.md) (Scaling Strategy section)
-
----
-
-## 📈 Reading Order (If You're New)
-
-### First Time? Read in this order:
-
-1. **[SETUP_SUMMARY.md](SETUP_SUMMARY.md)** (5 min)
-   - Get overview of project status
-
-2. **[PRODUCTION_AUDIT_REPORT.md](PRODUCTION_AUDIT_REPORT.md)** (15 min)
-   - Understand what's working and what's not
-
-3. **[IMMEDIATE_ACTIONS.md](IMMEDIATE_ACTIONS.md)** (Skim 5 min)
-   - See what you need to do today
-
-4. **docs/ARCHITECTURE.md** (10 min)
-   - Understand system design
-
-5. **[PRODUCTION_DEPLOYMENT_GUIDE.md](PRODUCTION_DEPLOYMENT_GUIDE.md)** (20 min)
-   - Learn how to deploy
-
-**Total:** 55 minutes to understand everything
+### Advanced Topics
+| Document | Purpose |
+|----------|---------|
+| [docs/WEB3.md](./docs/WEB3.md) | Web3 integration |
+| [docs/SUBDOMAIN_ROUTING.md](./docs/SUBDOMAIN_ROUTING.md) | Routing architecture |
+| [QUICK_REF.md](./QUICK_REF.md) | Command reference |
 
 ---
 
-## 🔗 Quick Links
+## 🗂️ Key Files/Directories
 
-### Critical Files
-- `.env` - Production config
-- `docker-compose.yml` - Production setup
-- `docker-compose.dev.yml` - Development setup
-- `services/api-gateway/Dockerfile` - Example service
+### Configuration
+- `.env.codespaces` - Current environment (Codespaces)
+- `.env.production.example` - Template for future VPS
+- `docker-compose.dev.yml` - Current development setup
+- `docker-compose.prod.yml` - Future production setup (marked FUTURE_USE)
 
-### Key Directories
-- `services/` - 8 backend services
-- `packages/` - 7 shared packages
-- `apps/` - 6 frontend applications
-- `infrastructure/db/` - Database configuration
-- `docs/` - Documentation
+### Code
+- `apps/` - Frontend applications (Next.js)
+- `services/` - Backend microservices (Node.js)
+- `packages/` - Shared code and utilities
+- `infrastructure/` - Config files and scripts
 
-### Important URLs
-- API Gateway: http://localhost:4000
-- Identity Service: http://localhost:4001
-- Order Service: http://localhost:4004
-- PostgreSQL: localhost:5432
-- Redis: localhost:6379
+### Documentation
+- `docs/` - Technical documentation
+- `.archived/` - VPS-specific files (for future use)
 
 ---
 
-## 📊 Status Summary
+## 🎯 Common Workflows
 
-| Component | Status | Docs |
-|-----------|--------|------|
-| Architecture | ✅ 90% | SETUP_SUMMARY.md |
-| Database | ✅ 95% | infrastructure/db/ |
-| Backend | ⚠️ 65% | PRODUCTION_AUDIT_REPORT.md |
-| Frontend | ⚠️ 60% | PRODUCTION_AUDIT_REPORT.md |
-| Docker | ⚠️ 80% | IMMEDIATE_ACTIONS.md |
-| Configuration | 🔴 30% | .env file |
-| Deployment | ✅ 100% | PRODUCTION_DEPLOYMENT_GUIDE.md |
+### Trying Early Access
+```bash
+# 1. Read EARLY_ACCESS_QUICK_START.md
+# 2. Follow setup steps
+# 3. Visit https://pos.nilelink.app
+```
 
----
+### Local Development
+```bash
+# 1. Read DEVELOPMENT.md
+pnpm install
+docker-compose -f docker-compose.dev.yml --profile infra up -d
+pnpm dev
+# 2. Access http://localhost:3000
+```
 
-## 🎓 Learning Paths
-
-### Path 1: "Make it work fast" (4 hours)
-1. IMMEDIATE_ACTIONS.md → Complete all tasks
-2. Get Docker builds working
-3. Verify connections
-→ **Result:** System boots up
-
-### Path 2: "Make it production-ready" (1 week)
-1. IMMEDIATE_ACTIONS.md → Complete
-2. CRITICAL_FIXES_CHECKLIST.md → Complete all phases
-3. Complete basic features
-4. Set up monitoring
-→ **Result:** Ready for internal testing
-
-### Path 3: "Enterprise production" (4 weeks)
-1. All of Path 2
-2. PRODUCTION_AUDIT_REPORT.md → Implementation roadmap
-3. Complete all features
-4. Comprehensive testing
-5. PRODUCTION_DEPLOYMENT_GUIDE.md → Deploy
-→ **Result:** Production system
+### Production Deployment (When Ready)
+```bash
+# 1. Restore: cp .archived/PRODUCTION_SETUP.md.archive PRODUCTION_SETUP.md
+# 2. Read PRODUCTION_SETUP.md
+# 3. Follow baby-steps guide
+```
 
 ---
 
-## 🚨 Critical Issues (from PRODUCTION_AUDIT_REPORT.md)
+## 📊 Status
 
-1. **Missing `.env` file** ✅ CREATED
-2. **Database connections broken** → Fix today
-3. **Dockerfile paths incorrect** → Fix today
-4. **Missing health checks** → Fix today
-5. **No resource limits** → Fix today
-
-See [CRITICAL_FIXES_CHECKLIST.md](CRITICAL_FIXES_CHECKLIST.md) to fix these.
-
----
-
-## 💡 Pro Tips
-
-### For DevOps Engineers
-→ Start with [PRODUCTION_DEPLOYMENT_GUIDE.md](PRODUCTION_DEPLOYMENT_GUIDE.md)
-
-### For Backend Developers
-→ Start with [PRODUCTION_AUDIT_REPORT.md](PRODUCTION_AUDIT_REPORT.md) (Services section)
-
-### For Frontend Developers
-→ Start with [PRODUCTION_AUDIT_REPORT.md](PRODUCTION_AUDIT_REPORT.md) (Frontend Apps section)
-
-### For Project Managers
-→ Start with [SETUP_SUMMARY.md](SETUP_SUMMARY.md) (Implementation Timeline)
+| Aspect | Status | Notes |
+|--------|--------|-------|
+| Early Access | ✅ Live | GitHub Codespaces + Cloudflare |
+| All Services | ✅ Running | API, 6 apps, databases |
+| Subdomains | ✅ Working | Via Cloudflare redirects |
+| Production | 🚀 Ready | Deploy to VPS when needed |
 
 ---
 
-## 📞 Support
+## 🤔 FAQ
 
-**Having issues?**
-1. Check [PRODUCTION_DEPLOYMENT_GUIDE.md](PRODUCTION_DEPLOYMENT_GUIDE.md#-troubleshooting-common-issues)
-2. Check [IMMEDIATE_ACTIONS.md](IMMEDIATE_ACTIONS.md#-common-issues--fixes)
-3. Check service logs: `docker logs nilelink-<service>`
+**Q: Which documentation should I read first?**  
+A: Start with [START_HERE.md](./START_HERE.md) - it will guide you to the right doc for your situation.
 
-**Want more detail?**
-→ Read [PRODUCTION_AUDIT_REPORT.md](PRODUCTION_AUDIT_REPORT.md)
+**Q: How do I deploy to production?**  
+A: Not yet! When ready, restore PRODUCTION_SETUP.md from `.archived/` folder. Currently optimized for early access.
 
-**Need deployment help?**
-→ Follow [PRODUCTION_DEPLOYMENT_GUIDE.md](PRODUCTION_DEPLOYMENT_GUIDE.md)
+**Q: Can I use Codespaces 24/7?**  
+A: Free tier: 60 hours/month. For 24/7, deploy to VPS ($10-20/month).
 
----
-
-## 🎯 Next Steps
-
-1. **Read this file** (you're here) ✅
-2. **Open [IMMEDIATE_ACTIONS.md](IMMEDIATE_ACTIONS.md)** ← Next
-3. **Complete all tasks** (2-4 hours)
-4. **Report back** with results
-5. **Move to [CRITICAL_FIXES_CHECKLIST.md](CRITICAL_FIXES_CHECKLIST.md)**
+**Q: Is this production-grade?**  
+A: Yes! The code is production-grade. The early-access deployment is optimized for testing/demo.
 
 ---
 
-## 📈 Document Status
+## 🚀 Next Steps
 
-- ✅ SETUP_SUMMARY.md - Complete
-- ✅ PRODUCTION_AUDIT_REPORT.md - Complete  
-- ✅ PRODUCTION_DEPLOYMENT_GUIDE.md - Complete
-- ✅ IMMEDIATE_ACTIONS.md - Complete
-- ✅ CRITICAL_FIXES_CHECKLIST.md - Complete
-- ✅ .env - Created (needs editing)
-- ⏳ DEPLOYMENT_LOG.md - To be created (after fixes)
-
-**All documents created:** December 17, 2025  
-**Total documentation:** 6 guides + 50+ pages
+1. **Quick Try?** → [EARLY_ACCESS_QUICK_START.md](./EARLY_ACCESS_QUICK_START.md)
+2. **Understand More?** → [ARCHITECTURE_FUTURE.md](./ARCHITECTURE_FUTURE.md)
+3. **Local Dev?** → [DEVELOPMENT.md](./DEVELOPMENT.md)
+4. **Production?** → Save for later (in `.archived/`)
 
 ---
 
-**🎉 You now have a complete production roadmap!**
+**Version**: 1.0.0 (Early Access)  
+**Deployment**: GitHub Codespaces  
+**Last Updated**: December 20, 2024
 
-**Next:** Open [IMMEDIATE_ACTIONS.md](IMMEDIATE_ACTIONS.md) and start Task 1
+2. **Use This Checklist:** [DEPLOYMENT_COMPLETE.md](./DEPLOYMENT_COMPLETE.md)
+   - Pre-deployment checks
+   - Deployment verification
+   - Post-deployment monitoring
+
+3. **Reference This:** [.env.production.example](./.env.production.example)
+   - Copy to `.env.production`
+   - Fill in your secrets (passwords, keys)
+   - Never commit to git!
+
+4. **Deploy With:**
+   ```bash
+   docker-compose -f docker-compose.prod.yml build
+   docker-compose -f docker-compose.prod.yml up -d
+   ```
+
+---
+
+### 📊 I Want to Understand the Architecture
+
+**Read these in order:**
+
+1. [README.md](./README.md#-production-domains) - Production domains section
+2. [PRODUCTION_SETUP.md](./PRODUCTION_SETUP.md#big-picture) - Big picture diagram
+3. [docs/SUBDOMAIN_ROUTING.md](./docs/SUBDOMAIN_ROUTING.md) - Detailed routing
+4. [STATUS.md](./STATUS.md#-architecture-overview) - Architecture overview
+
+**Key Infrastructure Files:**
+- `infrastructure/nginx/nginx.conf` - Reverse proxy (subdomain routing)
+- `docker-compose.prod.yml` - Production services
+- `apps/landing/` - Landing page + app directory
+
+---
+
+### ⚡ I Just Want to Get Running Fast (No Budget)
+
+**Early Access Testing via Codespaces (Recommended):**
+```bash
+# See: EARLY_ACCESS_QUICK_START.md
+# 15 minutes to public demo on nilelink.app
+# Zero cost, zero credit card needed
+```
+
+**For Local Development:**
+```bash
+# 1. Install dependencies
+pnpm install
+
+# 2. Start infrastructure
+docker-compose -f docker-compose.dev.yml --profile infra up -d
+
+# 3. Start apps
+pnpm dev
+
+# 4. Open browser
+http://localhost:3000
+```
+
+**For Production (With Budget):**
+```bash
+# 1. Prepare secrets
+cp .env.production.example .env.production
+nano .env.production  # Add your values
+
+# 2. Deploy
+docker-compose -f docker-compose.prod.yml build
+docker-compose -f docker-compose.prod.yml up -d
+
+# 3. Access
+https://nilelink.app
+```
+
+---
+
+### 🔍 I Have a Specific Question
+
+**Common Questions:**
+
+| Question | Answer |
+|----------|--------|
+| How do subdomains work? | [PRODUCTION_SETUP.md#big-picture](./PRODUCTION_SETUP.md#big-picture) |
+| How do I set up Cloudflare DNS? | [PRODUCTION_SETUP.md#step-2](./PRODUCTION_SETUP.md#step-2-cloudflare-dns---wildcard-subdomain) |
+| How do I deploy to production? | [PRODUCTION_SETUP.md#step-6](./PRODUCTION_SETUP.md#step-6-deploy-with-docker) |
+| What are the default ports? | [README.md#access-points](./README.md#access-points) |
+| How do I add a new app? | [README.md#adding-a-new-app](./README.md#adding-a-new-app) |
+| How do I test the API? | [API_TESTING.md](./API_TESTING.md) |
+| What commands do I need? | [QUICK_START.md](./QUICK_START.md#-docker-commands-cheat-sheet-dev) |
+
+---
+
+## 📁 Project Structure at a Glance
+
+```
+nilelink/
+├── 📄 README.md                   ← Project overview
+├── 📄 PRODUCTION_SETUP.md         ← Production deployment guide ⭐
+├── 📄 DEPLOYMENT_COMPLETE.md      ← Deployment checklist ⭐
+├── 📄 STATUS.md                   ← Current status summary
+├── 📄 QUICK_START.md              ← Quick reference
+├── 📄 DEVELOPMENT.md              ← Local dev setup
+│
+├── 🐳 docker-compose.dev.yml      ← Development setup
+├── 🐳 docker-compose.prod.yml     ← Production setup ⭐
+├── 🐳 docker-compose.yml          ← Base configuration
+│
+├── 📦 apps/                       ← Frontend applications
+│   ├── landing/                   ← Main domain landing page ⭐
+│   ├── pos/                       ← POS system
+│   ├── customer/                  ← Customer app
+│   ├── delivery/                  ← Delivery system
+│   ├── inventory/                 ← Inventory management
+│   ├── owner/                     ← Owner portal
+│   └── supplier/                  ← Supplier portal
+│
+├── 🔧 services/                   ← Backend services
+│   ├── api-gateway/               ← Main API
+│   └── [other services]
+│
+├── 📚 packages/                   ← Shared code
+│   ├── types/                     ← TypeScript definitions
+│   ├── db/                        ← Database client
+│   ├── shared/                    ← Utilities
+│   ├── config/                    ← Configuration
+│   └── ui/                        ← UI components
+│
+├── 🏗️  infrastructure/             ← Infrastructure configs
+│   ├── nginx/                     ← Reverse proxy ⭐
+│   │   └── nginx.conf            ← Subdomain routing config
+│   └── db/                        ← Database setup
+│
+└── 📖 docs/                       ← Documentation
+    ├── ARCHITECTURE.md
+    ├── SUBDOMAIN_ROUTING.md
+    ├── SETUP.md
+    └── API_GUIDE.md
+```
+
+⭐ = Key files for production deployment
+
+---
+
+## 🎯 Production Architecture at a Glance
+
+```
+User Browser (HTTPS)
+    ↓
+Cloudflare (DNS + SSL/TLS)
+    ↓
+Nginx Reverse Proxy (infrastructure/nginx/nginx.conf)
+    ↓ Routes based on subdomain:
+    ├─→ nilelink.app          → Landing app (shows all services)
+    ├─→ api.nilelink.app      → API Gateway
+    ├─→ pos.nilelink.app      → POS app
+    ├─→ customer.nilelink.app → Customer app
+    ├─→ delivery.nilelink.app → Delivery app
+    ├─→ inventory.nilelink.app→ Inventory app
+    ├─→ owner.nilelink.app    → Owner app
+    └─→ supplier.nilelink.app → Supplier app
+    ↓
+Docker Network (Internal)
+    ├─→ PostgreSQL Database
+    ├─→ Redis Cache
+    └─→ All Services (internal communication)
+```
+
+---
+
+## 📋 File-by-File Guide
+
+### Essential for Deployment
+
+| File | Purpose | Status |
+|------|---------|--------|
+| [PRODUCTION_SETUP.md](./PRODUCTION_SETUP.md) | Complete deployment guide (baby steps) | ✅ Ready |
+| [DEPLOYMENT_COMPLETE.md](./DEPLOYMENT_COMPLETE.md) | Step-by-step checklist | ✅ Ready |
+| [.env.production.example](./.env.production.example) | Environment template | ✅ Ready |
+| [docker-compose.prod.yml](./docker-compose.prod.yml) | Production services config | ✅ Ready |
+| [infrastructure/nginx/nginx.conf](./infrastructure/nginx/nginx.conf) | Reverse proxy config | ✅ Ready |
+
+### Reference & Learning
+
+| File | Purpose | Audience |
+|------|---------|----------|
+| [README.md](./README.md) | Project overview | Everyone |
+| [DEVELOPMENT.md](./DEVELOPMENT.md) | Local development setup | Developers |
+| [STATUS.md](./STATUS.md) | Current project status | Stakeholders |
+| [QUICK_START.md](./QUICK_START.md) | Quick commands reference | All |
+| [API_TESTING.md](./API_TESTING.md) | How to test APIs | Developers |
+| [START_HERE.md](./START_HERE.md) | Entry point | First time |
+
+---
+
+## ✅ Deployment Readiness Checklist
+
+Before you start production deployment:
+
+- [ ] Read [PRODUCTION_SETUP.md](./PRODUCTION_SETUP.md)
+- [ ] Have server IP address
+- [ ] Cloudflare account ready
+- [ ] Domain registered & pointing to Cloudflare
+- [ ] Docker installed on server
+- [ ] Project cloned to server
+- [ ] Ready to run deployment commands
+
+---
+
+## 🚀 Deploy in 5 Steps
+
+1. **Configure DNS** (Cloudflare)
+   - Add wildcard A record (*.nilelink.app) → Your server IP
+   - Enable SSL/TLS mode: Full (Strict)
+
+2. **Prepare Server**
+   - SSH into server
+   - Install Docker
+   - Clone project
+
+3. **Setup Secrets**
+   ```bash
+   cp .env.production.example .env.production
+   # Edit with your database password, Redis password, secrets, etc.
+   ```
+
+4. **Deploy Services**
+   ```bash
+   docker-compose -f docker-compose.prod.yml build
+   docker-compose -f docker-compose.prod.yml up -d
+   ```
+
+5. **Verify Everything**
+   ```bash
+   curl -I https://nilelink.app
+   curl -I https://api.nilelink.app/health
+   # All should return 200 OK with 🔒 HTTPS
+   ```
+
+**Detailed steps:** [PRODUCTION_SETUP.md](./PRODUCTION_SETUP.md)
+
+---
+
+## 🆘 Troubleshooting Quick Links
+
+- **DNS not resolving?** → [PRODUCTION_SETUP.md#dns-not-resolving](./PRODUCTION_SETUP.md#dns-not-resolving)
+- **502 Bad Gateway?** → [PRODUCTION_SETUP.md#502-bad-gateway](./PRODUCTION_SETUP.md#502-bad-gateway)
+- **Apps won't build?** → [PRODUCTION_SETUP.md#apps-wont-build](./PRODUCTION_SETUP.md#apps-wont-build)
+- **Database connection error?** → [PRODUCTION_SETUP.md#database-connection-error](./PRODUCTION_SETUP.md#database-connection-error)
+
+---
+
+## 📞 Quick Reference
+
+### Common Commands
+
+```bash
+# Development
+pnpm install
+pnpm dev
+pnpm build
+pnpm lint
+
+# Docker (Dev)
+docker-compose -f docker-compose.dev.yml up -d
+docker-compose -f docker-compose.dev.yml logs -f
+
+# Docker (Prod)
+docker-compose -f docker-compose.prod.yml build
+docker-compose -f docker-compose.prod.yml up -d
+docker-compose -f docker-compose.prod.yml ps
+```
+
+### Important URLs (Production)
+
+- Main: https://nilelink.app
+- API Docs: https://api.nilelink.app
+- API Health: https://api.nilelink.app/health
+
+### Important URLs (Development)
+
+- Landing: http://localhost:3000
+- POS: http://localhost:3001
+- Customer: http://localhost:3002
+- Delivery: http://localhost:3003
+- Inventory: http://localhost:3004
+- Owner: http://localhost:3005
+- Supplier: http://localhost:3006
+- API: http://localhost:4000
+
+---
+
+## 🎓 Learning Path
+
+**New to NileLink?**
+1. Start: [README.md](./README.md)
+2. Then: [DEVELOPMENT.md](./DEVELOPMENT.md)
+3. Finally: [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md)
+
+**Ready to deploy?**
+1. Start: [PRODUCTION_SETUP.md](./PRODUCTION_SETUP.md)
+2. Follow: [DEPLOYMENT_COMPLETE.md](./DEPLOYMENT_COMPLETE.md)
+3. Reference: [.env.production.example](./.env.production.example)
+
+**Need specific help?**
+- See [QUICK_START.md](./QUICK_START.md) for commands
+- See [API_TESTING.md](./API_TESTING.md) for API testing
+- See [STATUS.md](./STATUS.md) for project status
+
+---
+
+## ✨ What You Get
+
+✅ **8 Fully Configured Apps**
+- POS System
+- Customer Portal
+- Delivery Management
+- Inventory OS
+- Owner Super App
+- Supplier Portal
+- Landing Page (new!)
+- API Gateway
+
+✅ **Production-Grade Infrastructure**
+- Nginx Reverse Proxy (subdomain routing)
+- Cloudflare Integration (SSL/TLS)
+- PostgreSQL Database
+- Redis Cache
+- Docker Compose Setup
+
+✅ **Complete Documentation**
+- Deployment guides
+- Architecture docs
+- API testing guide
+- Development setup
+- Troubleshooting guide
+
+✅ **Baby-Steps Guidance**
+- Plain English explanations
+- Step-by-step instructions
+- Visual diagrams
+- Common mistakes & fixes
+
+---
+
+## 🎉 Ready?
+
+**Pick your next step:**
+
+- 👨‍💻 **I want to develop locally** → [DEVELOPMENT.md](./DEVELOPMENT.md)
+- 🚀 **I want to deploy to production** → [PRODUCTION_SETUP.md](./PRODUCTION_SETUP.md)
+- 📚 **I want to understand the system** → [README.md](./README.md)
+- ⚡ **I want quick commands** → [QUICK_START.md](./QUICK_START.md)
+- ✅ **I want to deploy and need a checklist** → [DEPLOYMENT_COMPLETE.md](./DEPLOYMENT_COMPLETE.md)
+
+---
+
+**Need help?** All detailed guides are one click away above.
+
+**Good luck! 🚀**
+
+---
+
+*Last Updated: December 20, 2024*  
+*Status: ✅ Production Ready*
