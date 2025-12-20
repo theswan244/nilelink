@@ -94,6 +94,21 @@ function getEnvBoolean(key: string, defaultValue = false): boolean {
   return value === 'true' || value === '1';
 }
 
+function getOptionalEnv(key: string): string | undefined {
+  const value = process.env[key];
+  if (!value) return undefined;
+  return value;
+}
+
+function getOptionalEnvNumber(key: string): number | undefined {
+  const value = process.env[key];
+  if (!value) return undefined;
+  const parsed = parseInt(value, 10);
+  return Number.isNaN(parsed) ? undefined : parsed;
+}
+
+const web3Enabled = getEnvBoolean('WEB3_ENABLED', false);
+
 export const config: AppConfig = {
   env: getEnv('NODE_ENV', 'development'),
   port: getEnvNumber('PORT', 3000),
@@ -111,7 +126,7 @@ export const config: AppConfig = {
     url: getEnv('REDIS_URL', 'redis://localhost:6379'),
     host: getEnv('REDIS_HOST', 'localhost'),
     port: getEnvNumber('REDIS_PORT', 6379),
-    password: getEnv('REDIS_PASSWORD'),
+    password: getOptionalEnv('REDIS_PASSWORD'),
     ttl: getEnvNumber('REDIS_TTL', 3600),
   },
   jwt: {
@@ -124,10 +139,10 @@ export const config: AppConfig = {
     algorithm: 'aes-256-gcm',
   },
   web3: {
-    rpcUrl: getEnv('WEB3_RPC_URL'),
-    chainId: getEnvNumber('WEB3_CHAIN_ID'),
+    rpcUrl: web3Enabled ? getEnv('WEB3_RPC_URL') : getOptionalEnv('WEB3_RPC_URL'),
+    chainId: web3Enabled ? getEnvNumber('WEB3_CHAIN_ID') : getOptionalEnvNumber('WEB3_CHAIN_ID'),
     ipfsGatewayUrl: getEnv('IPFS_GATEWAY_URL', 'https://ipfs.io/ipfs/'),
-    enabled: getEnvBoolean('WEB3_ENABLED', false),
+    enabled: web3Enabled,
   },
   cors: {
     origin: getEnv('CORS_ORIGIN', 'http://localhost:3000').split(','),
@@ -144,4 +159,3 @@ export const config: AppConfig = {
 };
 
 export default config;
-

@@ -68,6 +68,7 @@ const services = {
   payment: process.env.PAYMENT_SERVICE_URL || 'http://localhost:4006',
   delivery: process.env.DELIVERY_SERVICE_URL || 'http://localhost:4007',
   ai: process.env.AI_ENGINE_URL || 'http://localhost:4002',
+  notifications: process.env.NOTIFICATION_SERVICE_URL || 'http://localhost:4010',
 };
 
 // Public Auth Routes (stricter rate limiting)
@@ -98,6 +99,16 @@ app.use(
     target: services.identity,
     changeOrigin: true,
     pathRewrite: { '^/api/v1/auth': '/api/v1/auth' },
+  })
+);
+
+// Public Notifications Routes
+app.use(
+  '/api/v1/notifications/unsubscribe',
+  createProxyMiddleware({
+    target: services.notifications,
+    changeOrigin: true,
+    pathRewrite: { '^/api/v1/notifications/unsubscribe': '/api/v1/notifications/unsubscribe' },
   })
 );
 
@@ -161,6 +172,18 @@ app.use(
     target: services.delivery,
     changeOrigin: true,
     pathRewrite: { '^/api/v1/deliveries': '/api/v1/deliveries' },
+  })
+);
+
+// Notifications
+app.use(
+  '/api/v1/notifications',
+  authenticate,
+  userRateLimiter,
+  createProxyMiddleware({
+    target: services.notifications,
+    changeOrigin: true,
+    pathRewrite: { '^/api/v1/notifications': '/api/v1/notifications' },
   })
 );
 

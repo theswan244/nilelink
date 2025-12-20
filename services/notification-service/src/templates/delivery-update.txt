@@ -1,0 +1,1 @@
+Delivery Update: Order {{orderNumber}} status {{status}}. ETA: {{eta}}\n
