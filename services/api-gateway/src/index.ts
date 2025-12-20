@@ -1,5 +1,5 @@
 import { config } from '@nilelink/config';
-import { authenticate } from '@nilelink/shared';
+import { authenticate, extractTenant } from '@nilelink/shared';
 import cors from 'cors';
 import express from 'express';
 import helmet from 'helmet';
@@ -112,12 +112,13 @@ app.use(
   })
 );
 
-// Protected Routes (auth required + per-user rate limiting)
+// Protected Routes (auth + tenant context required + per-user rate limiting)
 
 // Orders
 app.use(
   '/api/v1/orders',
   authenticate,
+  extractTenant,
   userRateLimiter,
   createProxyMiddleware({
     target: services.order,
@@ -130,6 +131,7 @@ app.use(
 app.use(
   '/api/v1/inventory/search',
   authenticate,
+  extractTenant,
   userRateLimiter,
   searchRateLimiter,
   createProxyMiddleware({
@@ -142,6 +144,7 @@ app.use(
 app.use(
   '/api/v1/inventory',
   authenticate,
+  extractTenant,
   userRateLimiter,
   createProxyMiddleware({
     target: services.inventory,
@@ -154,6 +157,7 @@ app.use(
 app.use(
   '/api/v1/payments',
   authenticate,
+  extractTenant,
   userRateLimiter,
   paymentRateLimiter,
   createProxyMiddleware({
@@ -167,6 +171,7 @@ app.use(
 app.use(
   '/api/v1/deliveries',
   authenticate,
+  extractTenant,
   userRateLimiter,
   createProxyMiddleware({
     target: services.delivery,
@@ -179,6 +184,7 @@ app.use(
 app.use(
   '/api/v1/notifications',
   authenticate,
+  extractTenant,
   userRateLimiter,
   createProxyMiddleware({
     target: services.notifications,
@@ -191,6 +197,7 @@ app.use(
 app.use(
   '/api/v1/ai',
   authenticate,
+  extractTenant,
   userRateLimiter,
   searchRateLimiter,
   createProxyMiddleware({
