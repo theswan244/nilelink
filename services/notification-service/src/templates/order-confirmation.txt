@@ -1,0 +1,1 @@
+Order Confirmation\n\nHi {{customerName}},\nThanks for your order {{orderNumber}}.\nTotal: {{total}}\n
