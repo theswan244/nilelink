@@ -1,0 +1,11 @@
+{
+  "name": "NileLink POS Development",
+  "forwardPorts": [3000],
+  "portsAttributes": {
+    "3000": {
+      "label": "POS App",
+      "onAutoForward": "openPreview",
+      "visibility": "public"
+    }
+  }
+}
