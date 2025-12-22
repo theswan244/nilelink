@@ -1,6 +1,7 @@
 import type { Request, Response } from 'express';
 import { AIService } from '../services/ai.service';
 import { AppError } from '@nilelink/shared';
+import type { AuthenticatedRequest } from '../types';
 
 const aiService = new AIService();
 
@@ -16,7 +17,7 @@ export class AIController {
       const forecast = await aiService.forecastDemand({
         productId,
         period: Number(period),
-        context,
+        _context: context,
       });
 
       res.json({
@@ -45,7 +46,7 @@ export class AIController {
       const optimization = await aiService.optimizePricing({
         productId,
         currentPrice: Number(currentPrice),
-        context,
+        _context: context,
       });
 
       res.json({
@@ -73,7 +74,7 @@ export class AIController {
 
       const detection = await aiService.detectFraud({
         transaction,
-        context,
+        _context: context,
       });
 
       res.json({
@@ -102,7 +103,7 @@ export class AIController {
       const recommendations = await aiService.getRecommendations({
         userId,
         type,
-        context,
+        _context: context,
       });
 
       res.json({
@@ -128,10 +129,10 @@ export class AIController {
         throw new AppError('VALIDATION_ERROR', 'query is required', 400);
       }
 
-      const user = (req as any).user;
+      const user = (req as AuthenticatedRequest).user;
       const response = await aiService.conversationalQuery({
         query,
-        context,
+        _context: context,
         userId: user?.userId,
         type,
       });

@@ -13,6 +13,6 @@ router.post('/recommend', aiController.getRecommendations.bind(aiController));
 router.post('/query', authenticate, aiController.conversationalQuery.bind(aiController));
 router.post('/analyze/profit-drop', authenticate, aiController.analyzeProfitDrop.bind(aiController));
 
-export default router as any;
+export default router;
 
 

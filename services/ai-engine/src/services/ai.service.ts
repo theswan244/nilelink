@@ -1,10 +1,17 @@
 import type { AIInsight, Recommendation } from '@nilelink/types';
+import type { 
+  TransactionData, 
+  BusinessContext, 
+  ForecastContext, 
+  PricingContext, 
+  QueryContext 
+} from '../types';
 
 export class AIService {
   async forecastDemand(data: {
     productId: string;
     period: number; // days
-    context?: Record<string, unknown>;
+    _context?: ForecastContext;
   }): Promise<{
     forecast: Array<{ date: Date; quantity: number; confidence: number }>;
     confidence: number;
@@ -39,7 +46,7 @@ export class AIService {
   async optimizePricing(data: {
     productId: string;
     currentPrice: number;
-    context?: Record<string, unknown>;
+    _context?: PricingContext;
   }): Promise<{
     suggestedPrice: number;
     confidence: number;
@@ -69,8 +76,8 @@ export class AIService {
   }
 
   async detectFraud(data: {
-    transaction: unknown;
-    context?: Record<string, unknown>;
+    transaction: TransactionData;
+    _context?: BusinessContext;
   }): Promise<{
     isFraud: boolean;
     confidence: number;
@@ -97,7 +104,7 @@ export class AIService {
   async getRecommendations(data: {
     userId?: string;
     type: 'business' | 'content' | 'product' | 'creator';
-    context?: Record<string, unknown>;
+    _context?: QueryContext;
   }): Promise<{
     recommendations: Recommendation[];
     confidence: number;
@@ -118,7 +125,7 @@ export class AIService {
 
   async conversationalQuery(data: {
     query: string;
-    context?: Record<string, unknown>;
+    _context?: QueryContext;
     userId?: string;
     type?: 'question' | 'analysis' | 'prediction' | 'recommendation';
   }): Promise<{
