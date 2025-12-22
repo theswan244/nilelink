@@ -9,7 +9,7 @@
     "packages/*"
   ],
   "scripts": {
-    "dev": "pnpm --filter './apps/*' --filter './services/*' dev",
+    "dev": "pnpm --filter '@nilelink/pos' dev",
     "build": "pnpm --filter './packages/*' build && pnpm --filter './apps/*' build && pnpm --filter './services/*' build",
     "lint": "pnpm --recursive lint",
     "type-check": "pnpm --recursive type-check",
