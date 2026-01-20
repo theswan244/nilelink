@@ -80,7 +80,7 @@ export default function CheckoutPage() {
       
       // Show success and redirect
       alert('Order completed successfully!');
-      router.push('/');
+      router.push('/pos');
     } catch (error) {
       alert(`Checkout failed: ${error instanceof Error ? error.message : 'Unknown error'}`);
     } finally {

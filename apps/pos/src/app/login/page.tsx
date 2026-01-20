@@ -25,7 +25,7 @@ export default function LoginPage() {
         localStorage.setItem('auth_token', response.token.accessToken);
         localStorage.setItem('refresh_token', response.token.refreshToken);
         localStorage.setItem('user', JSON.stringify(response.user));
-        router.push('/');
+        router.push('/pos');
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Login failed');

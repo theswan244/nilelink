@@ -1,106 +1,276 @@
-'use client';
-
-import { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { Button, Card } from '@nilelink/ui';
-import { cartStore } from '@/store/cart.store';
+import { Button } from '@nilelink/ui';
 
-export default function HomePage() {
-  const router = useRouter();
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [cartCount, setCartCount] = useState(0);
-
-  useEffect(() => {
-    // Check authentication
-    const token = localStorage.getItem('auth_token');
-    setIsAuthenticated(!!token);
-
-    // Load cart
-    cartStore.loadFromLocal();
-    const unsubscribe = cartStore.subscribe(() => {
-      const items = cartStore.getItems();
-      setCartCount(items.reduce((sum, item) => sum + item.quantity, 0));
-    });
-    const items = cartStore.getItems();
-    setCartCount(items.reduce((sum, item) => sum + item.quantity, 0));
-
-    return unsubscribe;
-  }, []);
-
-  const handleLogout = () => {
-    localStorage.removeItem('auth_token');
-    localStorage.removeItem('refresh_token');
-    localStorage.removeItem('user');
-    localStorage.removeItem('pos_session_id');
-    cartStore.clear();
-    setIsAuthenticated(false);
-    router.push('/login');
-  };
-
-  if (!isAuthenticated) {
-    router.push('/login');
-    return null;
-  }
-
+export default function LandingPage() {
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* Header */}
-      <header className="bg-white shadow-sm border-b">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
+      {/* Navigation */}
+      <nav className="bg-white shadow-sm border-b">
         <div className="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
-          <h1 className="text-2xl font-bold">NileLink POS</h1>
+          <h1 className="text-xl font-bold text-gray-900">NileLink</h1>
           <div className="flex items-center gap-4">
-            <Link href="/checkout">
-              <Button variant="outline">
-                Cart ({cartCount})
-              </Button>
+            <Link href="/login">
+              <Button variant="outline">Login</Button>
             </Link>
-            <Button variant="secondary" onClick={handleLogout}>
-              Logout
-            </Button>
           </div>
         </div>
-      </header>
+      </nav>
 
-      {/* Main Content */}
-      <main className="max-w-7xl mx-auto p-6">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {/* Quick Actions */}
-          <Card title="Quick Actions" className="col-span-full">
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              <Button onClick={() => router.push('/checkout')} fullWidth>
-                New Order
+      {/* Hero Section */}
+      <main className="max-w-7xl mx-auto px-4 py-16 sm:py-24">
+        <div className="text-center">
+          <h1 className="text-4xl sm:text-5xl font-bold text-gray-900 mb-6">
+            Early Access - NileLink POS System
+          </h1>
+          <p className="text-xl text-gray-600 mb-8 max-w-3xl mx-auto">
+            Experience the future of retail management with our cutting-edge Point of Sale system.
+            Built for speed, security, and scalability.
+          </p>
+          
+          <div className="flex flex-col sm:flex-row gap-4 justify-center mb-12">
+            <Link href="/login">
+              <Button variant="primary" size="lg">
+                Launch POS App
               </Button>
-              <Button variant="outline" onClick={() => router.push('/orders')} fullWidth>
-                View Orders
+            </Link>
+            
+            <Link href="/register">
+              <Button variant="outline" size="lg">
+                Create Account
               </Button>
-              <Button variant="outline" onClick={() => router.push('/products')} fullWidth>
-                Products
-              </Button>
-              <Button variant="outline" onClick={() => router.push('/sessions')} fullWidth>
-                Sessions
-              </Button>
+            </Link>
+          </div>
+        </div>
+
+        {/* Features Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-16">
+          {/* Available Features */}
+          <div className="bg-white rounded-lg shadow-lg p-6 border-t-4 border-green-500">
+            <div className="flex items-center mb-4">
+              <span className="inline-block w-3 h-3 bg-green-500 rounded-full mr-3"></span>
+              <h3 className="text-lg font-semibold text-gray-900">✅ POS System</h3>
             </div>
-          </Card>
+            <p className="text-gray-600 mb-4">
+              Complete point of sale functionality with offline support, cart management, and payment processing.
+            </p>
+            <ul className="text-sm text-gray-500 space-y-1">
+              <li>• Multi-tenant architecture</li>
+              <li>• Offline-first design</li>
+              <li>• Real-time cart sync</li>
+              <li>• Session management</li>
+            </ul>
+          </div>
 
-          {/* Stats Cards */}
-          <Card title="Today's Sales">
-            <p className="text-3xl font-bold text-green-600">$0.00</p>
-            <p className="text-sm text-gray-500 mt-2">0 orders</p>
-          </Card>
+           <div className="bg-white rounded-lg shadow-lg p-6 border-t-4 border-green-500">
+            <div className="flex items-center mb-4">
+              <span className="inline-block w-3 h-3 bg-green-500 rounded-full mr-3"></span>
+              <h3 className="text-lg font-semibold text-gray-900">✅ User Authentication</h3>
+            </div>
+            <p className="text-gray-600 mb-4">
+              Secure JWT-based authentication with multi-tenant support and role-based access control.
+            </p>
+            <ul className="text-sm text-gray-500 space-y-1">
+              <li>• JWT tokens</li>
+              <li>• Multi-tenant ready</li>
+              <li>• Role-based access</li>
+              <li>• Secure sessions</li>
+            </ul>
+          </div>
 
-          <Card title="Current Session">
-            <p className="text-lg font-semibold">Open</p>
-            <p className="text-sm text-gray-500 mt-2">Started: Just now</p>
-          </Card>
+          {/* Disabled Features - POS-Specific */}
+          <div className="bg-gray-50 rounded-lg shadow-lg p-6 opacity-75 border-t-4 border-gray-400">
+            <div className="flex items-center mb-4">
+              <span className="inline-block w-3 h-3 bg-gray-400 rounded-full mr-3"></span>
+              <h3 className="text-lg font-semibold text-gray-700">❌ Advanced Reporting</h3>
+            </div>
+            <p className="text-gray-500 mb-4">
+              Comprehensive sales analytics and business intelligence dashboards.
+            </p>
+            <ul className="text-sm text-gray-400 space-y-1">
+              <li>• Sales trends</li>
+              <li>• Revenue analytics</li>
+              <li>• Customer insights</li>
+              <li>• Performance metrics</li>
+            </ul>
+          </div>
 
-          <Card title="Cart Items">
-            <p className="text-3xl font-bold">{cartCount}</p>
-            <p className="text-sm text-gray-500 mt-2">items in cart</p>
-          </Card>
+          <div className="bg-gray-50 rounded-lg shadow-lg p-6 opacity-75 border-t-4 border-gray-400">
+            <div className="flex items-center mb-4">
+              <span className="inline-block w-3 h-3 bg-gray-400 rounded-full mr-3"></span>
+              <h3 className="text-lg font-semibold text-gray-700">❌ Inventory Management</h3>
+            </div>
+            <p className="text-gray-500 mb-4">
+              Real-time stock tracking, automated reordering, and warehouse management.
+            </p>
+            <ul className="text-sm text-gray-400 space-y-1">
+              <li>• Stock levels</li>
+              <li>• Automated alerts</li>
+              <li>• Supplier integration</li>
+              <li>• Multi-location sync</li>
+            </ul>
+          </div>
+
+          <div className="bg-gray-50 rounded-lg shadow-lg p-6 opacity-75 border-t-4 border-gray-400">
+            <div className="flex items-center mb-4">
+              <span className="inline-block w-3 h-3 bg-gray-400 rounded-full mr-3"></span>
+              <h3 className="text-lg font-semibold text-gray-700">❌ Delivery</h3>
+            </div>
+            <p className="text-gray-500 mb-4">
+              Order delivery management with real-time tracking and route optimization.
+            </p>
+            <ul className="text-sm text-gray-400 space-y-1">
+              <li>• Order dispatch</li>
+              <li>• Driver tracking</li>
+              <li>• Route optimization</li>
+              <li>• Delivery confirmations</li>
+            </ul>
+          </div>
+
+          <div className="bg-gray-50 rounded-lg shadow-lg p-6 opacity-75 border-t-4 border-gray-400">
+            <div className="flex items-center mb-4">
+              <span className="inline-block w-3 h-3 bg-gray-400 rounded-full mr-3"></span>
+              <h3 className="text-lg font-semibold text-gray-700">❌ Customer Portal</h3>
+            </div>
+            <p className="text-gray-500 mb-4">
+              Customer-facing portal for order history and account management.
+            </p>
+            <ul className="text-sm text-gray-400 space-y-1">
+              <li>• Order history</li>
+              <li>• Account settings</li>
+              <li>• Loyalty program</li>
+              <li>• Support tickets</li>
+            </ul>
+          </div>
+
+          <div className="bg-gray-50 rounded-lg shadow-lg p-6 opacity-75 border-t-4 border-gray-400">
+            <div className="flex items-center mb-4">
+              <span className="inline-block w-3 h-3 bg-gray-400 rounded-full mr-3"></span>
+              <h3 className="text-lg font-semibold text-gray-700">❌ Owner Dashboard</h3>
+            </div>
+            <p className="text-gray-500 mb-4">
+              Business owner portal with franchise management and analytics.
+            </p>
+            <ul className="text-sm text-gray-400 space-y-1">
+              <li>• Franchise view</li>
+              <li>• Revenue reports</li>
+              <li>• Staff management</li>
+              <li>• Business insights</li>
+            </ul>
+          </div>
+
+          <div className="bg-gray-50 rounded-lg shadow-lg p-6 opacity-75 border-t-4 border-gray-400">
+            <div className="flex items-center mb-4">
+              <span className="inline-block w-3 h-3 bg-gray-400 rounded-full mr-3"></span>
+              <h3 className="text-lg font-semibold text-gray-700">❌ Web3 Integration</h3>
+            </div>
+            <p className="text-gray-500 mb-4">
+              Blockchain-based payments, wallet integration, and decentralized features.
+            </p>
+            <ul className="text-sm text-gray-400 space-y-1">
+              <li>• Crypto payments</li>
+              <li>• Wallet connect</li>
+              <li>• NFT receipts</li>
+              <li>• DeFi integrations</li>
+            </ul>
+          </div>
+
+          <div className="bg-gray-50 rounded-lg shadow-lg p-6 opacity-75 border-t-4 border-gray-400">
+            <div className="flex items-center mb-4">
+              <span className="inline-block w-3 h-3 bg-gray-400 rounded-full mr-3"></span>
+              <h3 className="text-lg font-semibold text-gray-700">❌ AI Engine</h3>
+            </div>
+            <p className="text-gray-500 mb-4">
+              Advanced AI features for pricing, fraud detection, and analytics.
+            </p>
+            <ul className="text-sm text-gray-400 space-y-1">
+              <li>• Dynamic pricing</li>
+              <li>• Fraud detection</li>
+              <li>• Demand forecasting</li>
+              <li>• Chatbot assistant</li>
+            </ul>
+          </div>
+
+          <div className="bg-gray-50 rounded-lg shadow-lg p-6 opacity-75 border-t-4 border-gray-400">
+            <div className="flex items-center mb-4">
+              <span className="inline-block w-3 h-3 bg-gray-400 rounded-full mr-3"></span>
+              <h3 className="text-lg font-semibold text-gray-700">❌ Marketplace</h3>
+            </div>
+            <p className="text-gray-500 mb-4">
+              Supplier marketplace for wholesale purchasing and vendor management.
+            </p>
+            <ul className="text-sm text-gray-400 space-y-1">
+              <li>• Vendor catalogs</li>
+              <li>• Bulk ordering</li>
+              <li>• Price comparison</li>
+              <li>• Supply chain</li>
+            </ul>
+          </div>
+        </div>
+
+        {/* System Status */}
+        <div className="bg-white rounded-lg shadow-lg p-8">
+          <h2 className="text-2xl font-bold text-gray-900 mb-6 text-center">System Status</h2>
+          
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div>
+              <h3 className="text-lg font-semibold text-gray-700 mb-4">Operational Systems</h3>
+              <div className="space-y-3">
+                <div className="flex items-center justify-between p-3 bg-green-50 rounded-lg border border-green-200">
+                  <span className="font-medium text-gray-700">POS Application</span>
+                  <span className="text-green-600 font-semibold">✓ Operational</span>
+                </div>
+                <div className="flex items-center justify-between p-3 bg-green-50 rounded-lg border border-green-200">
+                  <span className="font-medium text-gray-700">User Authentication</span>
+                  <span className="text-green-600 font-semibold">✓ Operational</span>
+                </div>
+                <div className="flex items-center justify-between p-3 bg-green-50 rounded-lg border border-green-200">
+                  <span className="font-medium text-gray-700">Cart Management</span>
+                  <span className="text-green-600 font-semibold">✓ Operational</span>
+                </div>
+              </div>
+            </div>
+            
+            <div>
+              <h3 className="text-lg font-semibold text-gray-700 mb-4">Disabled Systems</h3>
+              <div className="space-y-3">
+                <div className="flex items-center justify-between p-3 bg-red-50 rounded-lg border border-red-200">
+                  <span className="font-medium text-gray-700">Payment Processing</span>
+                  <span className="text-red-600 font-semibold">✗ Disabled</span>
+                </div>
+                <div className="flex items-center justify-between p-3 bg-red-50 rounded-lg border border-red-200">
+                  <span className="font-medium text-gray-700">Inventory Management</span>
+                  <span className="text-red-600 font-semibold">✗ Disabled</span>
+                </div>
+                <div className="flex items-center justify-between p-3 bg-red-50 rounded-lg border border-red-200">
+                  <span className="font-medium text-gray-700">Delivery System</span>
+                  <span className="text-red-600 font-semibold">✗ Disabled</span>
+                </div>
+                <div className="flex items-center justify-between p-3 bg-red-50 rounded-lg border border-red-200">
+                  <span className="font-medium text-gray-700">Customer Portal</span>
+                  <span className="text-red-600 font-semibold">✗ Disabled</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-8 p-4 bg-blue-50 rounded-lg border border-blue-200">
+            <p className="text-center text-blue-800">
+              <strong>Early Access Notice:</strong> This is a limited functionality release focused on core POS operations. 
+              Additional features will be rolled out progressively based on user feedback.
+            </p>
+          </div>
         </div>
       </main>
+
+      {/* Footer */}
+      <footer className="bg-gray-800 text-white mt-20">
+        <div className="max-w-7xl mx-auto px-4 py-8 text-center">
+          <p className="text-gray-400">© 2024 NileLink. Early Access Program.</p>
+          <p className="text-gray-500 text-sm mt-2">
+            Professional POS System for Modern Retail
+          </p>
+        </div>
+      </footer>
     </div>
   );
 }
-

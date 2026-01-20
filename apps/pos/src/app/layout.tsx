@@ -5,8 +5,8 @@ import './globals.css';
 const inter = Inter({ subsets: ['latin'] });
 
 export const metadata: Metadata = {
-  title: 'NileLink POS',
-  description: 'Point of Sale system for NileLink',
+  title: 'NileLink - Early Access',
+  description: 'NileLink POS System - Early Access Launch',
 };
 
 export default function RootLayout({
